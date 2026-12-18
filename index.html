@@ -515,6 +515,10 @@ footer small{display:block;margin-top:12px;opacity:.7}
 
 /* ---------- v11 ---------- */
 .flo{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.pat{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--acc,var(--gold))}
+.pat i{position:absolute;display:block;translate:-50% -50%;transform:translate3d(0,calc(var(--p,0) * var(--z) * -1px),0);will-change:transform}
+.pat svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 9s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.pat svg{animation:none}}
 .flo i{position:absolute;translate:-50% -50%;rotate:var(--r);opacity:.6;filter:blur(1.2px);animation:flo 7s ease-in-out var(--d) infinite alternate}
 .flo i:nth-child(odd){filter:blur(2.6px);opacity:.45}
 .flo svg{display:block;width:100%;height:auto}
@@ -713,13 +717,13 @@ const ARCH = '<path d="M8 156 A142 142 0 0 1 292 156" pathLength="1"/>';
 /* ---------- temas: tonos profundos, acento dorado ---------- */
 const T = {
   inicio:    { bg: '#17140f', fg: '#f4ead9' },
-  favoritos: { bg: '#1e1b17', fg: '#f4ead9', acc: '#d9b26f', st: 'brush', fall: ['star', 'star', 'sesame'], mode: 'dial', dood: ['star', 'bun', 'cup', 'cherry'] },
-  picar:     { bg: '#1c2331', fg: '#f3eee6', acc: '#f0b65a', st: 'drip', fall: ['nacho', 'chili', 'nacho'], mode: 'diag', dood: ['nacho', 'chili', 'drop'] },
+  favoritos: { bg: '#211a12', fg: '#f4ead9', acc: '#d9b26f', st: 'brush', fall: ['star', 'star', 'sesame'], mode: 'dial', dood: ['star', 'bun', 'cup', 'cherry'] },
+  picar:     { bg: '#4a2913', fg: '#f7ecdc', acc: '#f4b860', st: 'drip', fall: ['nacho', 'chili', 'nacho'], mode: 'dial', dood: ['nacho', 'chili', 'drop'] },
   sanduches: { bg: '#431b1a', fg: '#f6ebdc', acc: '#e2b46b', st: 'brush', fall: ['sesame', 'tomato', 'leaf', 'sesame'], mode: 'dialL', dood: ['bun', 'slice', 'leaf'] },
-  platos:    { bg: '#22301f', fg: '#f2eedf', acc: '#d4b673', st: 'circle', fall: ['leaf', 'pepper', 'tomato'], mode: 'rise', dood: ['leaf', 'fork', 'slice'] },
-  cafe:      { bg: '#2a1d15', fg: '#f4e6d2', acc: '#d6a26a', st: 'wave', p2: '#4a3324', fall: ['bean'], mode: 'dial', dood: ['bean', 'cup'] },
-  bebidas:   { bg: '#13353a', fg: '#eef5f2', acc: '#e2c77e', st: 'bubbles', p2: '#22545a', fall: ['ice', 'lemon'], mode: 'diag', dood: ['ice', 'lemon', 'drop'] },
-  postres:   { bg: '#45202f', fg: '#f7e9e6', acc: '#e9b9a1', st: 'sprinkle', fall: ['cherry', 'star'], mode: 'rise', dood: ['cherry', 'star', 'drop'] },
+  platos:    { bg: '#2e3015', fg: '#f4efdc', acc: '#dcc06c', st: 'circle', fall: ['leaf', 'pepper', 'tomato'], mode: 'dial', dood: ['leaf', 'fork', 'slice'] },
+  cafe:      { bg: '#2c1c12', fg: '#f4e6d2', acc: '#d6a26a', st: 'wave', p2: '#4a3324', fall: ['bean'], mode: 'dial', dood: ['bean', 'cup'] },
+  bebidas:   { bg: '#123a37', fg: '#eef5f0', acc: '#e8c77e', st: 'bubbles', p2: '#1f5a54', fall: ['ice', 'lemon'], mode: 'diag', dood: ['ice', 'lemon', 'drop'] },
+  postres:   { bg: '#4b1d33', fg: '#f9ebe7', acc: '#f0b9a4', st: 'sprinkle', fall: ['cherry', 'star'], mode: 'dialL', dood: ['cherry', 'star', 'drop'] },
   juego:     { bg: '#15120e', fg: '#f4ead9' },
   quiz:      { bg: '#1a1611', fg: '#f4ead9' },
   vis:       { bg: '#100d0a', fg: '#f4ead9' }
@@ -737,7 +741,34 @@ const DOOD = {
   cherry: '<circle cx="8" cy="16" r="4"/><circle cx="16" cy="17" r="4"/><path d="M8 12c1-5 4-8 8-9M16 13c0-4 0-7 0-10"/>',
   fork: '<path d="M8 3v6a2 2 0 0 0 4 0V3M10 9v12M16 3c-2 2-2 7 0 9v9"/>',
   nacho: '<path d="M4 19L12 4l8 15z"/><circle cx="11" cy="13" r="1"/><circle cx="14" cy="16" r="1"/>',
-  drop: '<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/>'
+  drop: '<path d="M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z"/>',
+  fries: '<path d="M6 10h12l-1.5 10h-9zM8 10V4M11 10V3M14 10V4M17 10V5M6.5 13.5c3 1.2 8 1.2 11 0"/>',
+  empanada: '<path d="M3 15a9 7 0 0 1 18 0zM6 15l1-2M9 15l1-3M12 15v-3M15 15l-1-3M18 15l-1-2"/>',
+  wing: '<path d="M14 4a6 6 0 0 1 6 6c0 4-4 6-7 6l-3 3a2 2 0 1 1-3-3l3-3c0-3 1-9 4-9z"/>',
+  salt: '<path d="M8 9h8l1 12H7zM9 9l1-5h4l1 5M10.5 6.5h.01M13.5 6.5h.01"/>',
+  cloche: '<path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 11V9M10.5 9h3"/>',
+  steak: '<path d="M5 9c2-4 9-5 13-2 3 2 2 8-2 10-4 2-7 0-9-2s-3-4-2-6z"/><circle cx="14" cy="11" r="2"/>',
+  bowl: '<path d="M3 11h18a9 7 0 0 1-18 0zM8 11c0-2 1-4 3-4M13 11c0-3 2-5 4-5M9 21h6"/>',
+  cocktail: '<path d="M4 4h16l-8 9zM12 13v7M8 20h8M16 4l3-2"/>',
+  straw: '<path d="M6 7h12l-1.5 13h-9zM13 7l3-5h3M7 12h10"/>',
+  cake: '<path d="M4 20v-8h16v8zM4 15c2 1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 4 0M12 12V9M12 6.2v.5"/>',
+  donut: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M8 7l1 1M15 7l-1 1M16 14l-1 .5M8 15l1-1"/>',
+  icecream: '<path d="M8 11l4 10 4-10M7 11a5 5 0 0 1 10 0z"/>',
+  whisk: '<path d="M12 13v8M12 13c-4-2-5-10 0-10s4 8 0 10zM12 13c-2-3-2-8 0-10M12 13c2-3 2-8 0-10"/>',
+  flame: '<path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-3-2 2-3 5-3 7a6 6 0 0 0 6 6z"/>',
+  cheese: '<path d="M3 17l15-9 3 3v6zM3 17v3h18v-3M9 16a1 1 0 1 0 0-.1M15 18a1 1 0 1 0 0-.1"/>',
+  croissant: '<path d="M3 15c2-6 5-9 9-9s7 3 9 9c-2 1-4 1-5 0l-4-5-4 5c-1 1-3 1-5 0z"/>',
+  sandwich: '<path d="M4 18L20 6v12zM4 18h16M8 15h12"/>'
+};
+// figuras de fondo por sección: pequeñas, en los espacios vacíos
+const PAT = {
+  favoritos: ['star', 'bun', 'fries', 'cup', 'cheese', 'slice'],
+  picar: ['nacho', 'fries', 'empanada', 'wing', 'chili', 'salt', 'drop'],
+  sanduches: ['bun', 'sandwich', 'cheese', 'leaf', 'flame', 'slice', 'salt'],
+  platos: ['cloche', 'steak', 'bowl', 'fork', 'leaf', 'salt', 'slice'],
+  cafe: ['bean', 'cup', 'croissant', 'whisk', 'bean', 'drop'],
+  bebidas: ['cocktail', 'straw', 'ice', 'lemon', 'drop', 'leaf'],
+  postres: ['cake', 'donut', 'icecream', 'cherry', 'whisk', 'star']
 };
 const DSET = { hero: ['bun', 'slice', 'leaf', 'star', 'cup'] };
 function doodles(el, set, n = 10) {
@@ -944,8 +975,26 @@ function layout() {
     s.slots.forEach(b => { b.style.width = D * 1.18 + 'px'; b._h = b.offsetHeight; });
     Object.assign(s.spot.style, { width: D * 1.6 + 'px', height: D * 1.6 + 'px', transform: `translate(${s.ax - D * .8}px,${s.ay - D * .8}px)` });
     const aw = D * 1.5; Object.assign(s.arch.style, { width: aw + 'px', transform: `translate(${s.ax - aw / 2}px,${s.ay - aw * .5}px)` });
+    pattern(s, W, H, D, mb);
     render(s, true);
   });
+}
+function pattern(s, W, H, D, mb) {
+  if (!s.pat) { s.pat = document.createElement('div'); s.pat.className = 'pat'; s.pat.setAttribute('aria-hidden', 'true'); s.sec.prepend(s.pat); }
+  const set = PAT[s.c.id] || PAT.favoritos, sr = s.sec.getBoundingClientRect(), pad = 14;
+  const box = el => { if (!el) return null; const b = el.getBoundingClientRect(); return { l: b.left - sr.left - pad, t: b.top - sr.top - pad, r: b.right - sr.left + pad, b: b.bottom - sr.top + pad }; };
+  const nm = s.info.querySelector('.nm'), zones = [box(s.info), box(s.ctl)].filter(Boolean);
+  const dr = D * (mb ? .72 : .78), cell = mb ? 58 : 74, out = [];
+  let k = 0;
+  for (let y = 70; y < H - 20; y += cell) for (let x = 12; x < W - 12; x += cell) {
+    if (Math.random() < .38) continue;
+    const px = x + R(0, cell * .8), py = y + R(0, cell * .8), sz = R(16, mb ? 28 : 34);
+    if (Math.hypot(px - s.ax, (py - s.ay) * 1.2) < dr) continue;
+    if (zones.some(z => px > z.l && px < z.r && py > z.t && py < z.b)) continue;
+    const ic = set[k++ % set.length];
+    out.push(`<i style="left:${px.toFixed(0)}px;top:${py.toFixed(0)}px;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;opacity:${R(.13, .26).toFixed(2)};rotate:${R(-35, 35) | 0}deg;--z:${R(3, 11).toFixed(1)}"><svg viewBox="0 0 24 24" style="animation-duration:${R(7, 12).toFixed(1)}s;animation-delay:-${R(0, 9).toFixed(1)}s">${DOOD[ic]}</svg></i>`);
+  }
+  s.pat.innerHTML = out.join('');
 }
 
 // cada modo mueve los platos distinto, sin voltearlos
@@ -987,6 +1036,7 @@ function render(s, force) {
     b.style.zIndex = q.z;
     b.tabIndex = Math.abs(d) < .5 ? 0 : -1;
   });
+  if (s.pat) s.pat.style.setProperty('--p', (p - (s.n - 1) / 2).toFixed(3));
   s.bar.style.transform = `scaleX(${s.n > 1 ? (p / (s.n - 1)).toFixed(3) : 1})`;
   const idx = Math.max(0, Math.min(s.n - 1, Math.round(p)));
   if (idx !== s.idx || force) swap(s, idx, idx >= s.idx ? 1 : -1, force);
@@ -1214,7 +1264,7 @@ layout();
   addEventListener('resize', () => { if (!run) { size(); resetTray(); } });
   size(); resetTray(); hud(); showStart();
   g.ticker.add((time, dms) => { let rem = Math.min(.5, dms / 1000); while (rem > 0) { const d = Math.min(.033, rem); frame(d); rem -= d; } });
-  LATE.push(() => ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 40%', onEnter: () => setBg('juego'), onEnterBack: () => setBg('juego') }));
+  LATE.push(() => ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 40%', onToggle: self => { if (self.isActive) setBg('juego'); } }));
   if (!rm) g.from(gz, { y: 60, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: sec, start: 'top 65%' } });
 }
 
@@ -1342,7 +1392,7 @@ layout();
     };
   }
   deal();
-  LATE.push(() => ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 40%', onEnter: () => setBg('quiz'), onEnterBack: () => setBg('quiz') }));
+  LATE.push(() => ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 40%', onToggle: self => { if (self.isActive) setBg('quiz'); } }));
 }
 
 /* ---------- menú Carta ---------- */
