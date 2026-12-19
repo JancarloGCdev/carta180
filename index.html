@@ -6,7 +6,7 @@
 <title>Carta 180° viva</title>
 <meta name="theme-color" content="#17140f">
 <meta name="claude:search" content="Prototipo de carta visual para 180° Café Cocina Momentos, pensada para celular y con estilo elegante: tonos oscuros con dorado y el arco iluminado del logo. La portada muestra la hamburguesa entera, que se abre por capas al bajar. Cada categoría cambia de plato con una animación distinta, tiene flechas y dos minijuegos (Arma la 180 y ¿Cuál cuesta más?). La ficha Ver de cerca cabe en una sola pantalla y el menú Carta trae buscador.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2317140f%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Georgia%22 font-size=%2224%22 text-anchor=%22middle%22 fill=%22%23d9b26f%22%3E180%C2%B0%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/platos/hamburguesa-real.webp">
 <style>
@@ -515,6 +515,13 @@ footer small{display:block;margin-top:12px;opacity:.7}
 
 /* ---------- v11 ---------- */
 .flo{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.swh{position:absolute;left:50%;bottom:calc(100% + 12px);translate:-50% 8px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,var(--bgc,#000) 60%,rgba(0,0,0,.4));border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:500 12.5px/1 var(--f-body);letter-spacing:.02em;color:var(--fg,#f4ead9);opacity:0;pointer-events:none;transition:opacity .5s,translate .5s}
+.swh.on{opacity:1;translate:-50% 0}
+.swh b{font-weight:500}
+.swh .hand{position:relative;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--acc);flex:0 0 auto}
+.swh .hand i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:var(--acc);animation:swp 1.6s ease-in-out infinite}
+@keyframes swp{0%{transform:translate(0,7px);opacity:0}25%{opacity:1}60%{transform:translate(0,-7px);opacity:1}61%{transform:translate(7px,0);opacity:0}75%{opacity:1}100%{transform:translate(-7px,0);opacity:0}}
+@media(prefers-reduced-motion:reduce){.swh .hand i{animation:none}}
 .pat{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden;color:var(--acc,var(--gold))}
 .pat i{position:absolute;display:block;translate:-50% -50%;transform:translate3d(0,calc(var(--p,0) * var(--z) * -1px),0);will-change:transform}
 .pat svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;animation:bob 9s ease-in-out infinite alternate}
@@ -706,6 +713,9 @@ footer small{display:block;margin-top:12px;opacity:.7}
 {
 const C = Carta, g = gsap, P = C.platos, rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 g.registerPlugin(ScrollTrigger);
+// la barra del navegador en móvil no debe recalcular todo (causaba saltos en la portada)
+ScrollTrigger.config({ ignoreMobileResize: true });
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const root = document.documentElement;
 const pad = n => String(n).padStart(2, '0');
@@ -1058,7 +1068,7 @@ function fillInfo(s, i) {
 function swap(s, i, dir, instant) {
   const first = s.idx === -1; s.idx = i;
   const parts = s.info.querySelectorAll('.mk > *'), tok = ++s.tok;
-  if (instant || first || rm) { fillInfo(s, i); g.set(parts, { yPercent: 0 }); return; }
+  if (instant || first || rm) { g.killTweensOf(parts); fillInfo(s, i); g.set(parts, { yPercent: 0 }); return; }
   g.to(parts, { yPercent: -110 * dir, duration: .16, ease: 'power2.in', stagger: .02, overwrite: true, onComplete: () => {
     if (tok !== s.tok) return;
     fillInfo(s, i);
@@ -1080,6 +1090,9 @@ SEL.forEach(s => {
   const tbs = document.createElement('div'); tbs.className = 'tbs';
   tbs.innerHTML = s.its.map((p, k) => `<button type="button" data-k="${k}" aria-label="${esc(p.n)}"><span class="tv">${thumb(p)}</span><span class="tn">${esc(p.n.split(' ').slice(0, 2).join(' '))}</span></button>`).join('');
   s.ctl = s.nxt.parentNode;
+  const hn = document.createElement('div'); hn.className = 'swh'; hn.setAttribute('aria-hidden', 'true');
+  hn.innerHTML = `<span class="hand"><i></i></span><b>${matchMedia('(pointer:coarse)').matches ? 'Desliza hacia arriba o de lado' : 'Usa la rueda del mouse o las flechas'}</b>`;
+  s.ctl.prepend(hn); s.hint = hn;
   s.nxt.before(tbs); s.tbs = [...tbs.children];
   tbs.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); s.goTo(+b.dataset.k, true); } });
   s.prv.addEventListener('click', () => s.goTo(Math.max(0, s.idx - 1), true));
@@ -1437,6 +1450,81 @@ ScrollTrigger.create({ trigger: '#visita', start: 'top 55%', end: 'max', onToggl
 ScrollTrigger.create({ trigger: '.hs', start: 'top top', end: 'bottom 55%', onToggle: self => { if (self.isActive) setBg('inicio'); } });
 ScrollTrigger.create({ trigger: '#menu', start: 'top 75%', end: 'max', onToggle: self => fab.classList.toggle('on', self.isActive) });
 LATE.forEach(f => f());
+
+/* ---------- gestos: un plato por deslizamiento (vertical o de lado) ---------- */
+let hintN = +(sessionStorage.getItem('180-hint') || 0), hintT = 0;
+const hintDone = () => { hintN++; sessionStorage.setItem('180-hint', hintN); SEL.forEach(x => x.hint.classList.remove('on')); };
+const showHint = s => { if (hintN >= 2) return; clearTimeout(hintT); SEL.forEach(x => x.hint.classList.toggle('on', x === s)); hintT = setTimeout(() => s.hint.classList.remove('on'), 5200); };
+const overlay = () => root.classList.contains('lock');
+const actSel = () => SEL.find(s => s.st.isActive);
+// plato al que se va (mientras se desplaza, s.idx aún muestra el anterior)
+const cur = s => performance.now() - (s.tgtT || 0) < 900 ? s.tgt : s.idx;
+const atEdge = (s, dir) => (dir > 0 && cur(s) >= s.n - 1) || (dir < 0 && cur(s) <= 0);
+function stepSel(s, dir) {
+  const c = cur(s), i = Math.max(0, Math.min(s.n - 1, c + dir));
+  if (i === c) { s.tp = s.idx; return false; }
+  s.tgt = i; s.tgtT = performance.now(); s.goTo(i, true); hintDone(); return true;
+}
+// frenar el impulso cuando un scroll rápido entra a una sección: así no se pasan varios platos de golpe
+let touching = false;
+const brake = () => { if (touching) return; const h = document.documentElement; h.style.overflow = 'hidden'; requestAnimationFrame(() => requestAnimationFrame(() => { h.style.overflow = ''; })); };
+SEL.forEach(s => {
+  ScrollTrigger.create({ trigger: s.sec, start: () => s.st.start, end: () => s.st.end, onEnter: self => { if (Math.abs(self.getVelocity()) > 900) brake(); showHint(s); }, onEnterBack: self => { if (Math.abs(self.getVelocity()) > 900) brake(); } });
+});
+let gx = null;
+addEventListener('touchstart', e => {
+  touching = true; gx = null;
+  if (e.touches.length !== 1 || overlay() || e.target.closest('.tbs')) return;
+  const s = actSel(); if (!s) return;
+  gx = { s, x: e.touches[0].clientX, y: e.touches[0].clientY, mode: '' };
+}, { passive: true });
+addEventListener('touchmove', e => {
+  if (!gx) return;
+  const t = e.touches[0], dx = t.clientX - gx.x, dy = t.clientY - gx.y, s = gx.s;
+  if (!gx.mode) {
+    const hz = Math.abs(dx) > Math.abs(dy), dir = hz ? (dx < 0 ? 1 : -1) : (dy < 0 ? 1 : -1);
+    const edge = atEdge(s, dir);
+    gx.mode = hz ? 'h' : edge ? 'free' : 'v';
+  }
+  if (gx.mode === 'free') return; // en el primer/último plato el scroll sigue normal hacia la otra sección
+  if (e.cancelable) e.preventDefault();
+  const d = gx.mode === 'h' ? -dx : -dy, lim = gx.mode === 'h' ? innerWidth : innerHeight;
+  s.tp = Math.max(0, Math.min(s.n - 1, cur(s) + Math.max(-.35, Math.min(.35, d / lim * .9)))); // el plato sigue un poco al dedo
+}, { passive: false });
+const tEnd = e => {
+  touching = e.touches && e.touches.length > 0;
+  if (!gx || !gx.mode || gx.mode === 'free') { gx = null; return; }
+  const t = e.changedTouches[0], d = gx.mode === 'h' ? gx.x - t.clientX : gx.y - t.clientY;
+  if (Math.abs(d) > 34) stepSel(gx.s, d > 0 ? 1 : -1); else gx.s.tp = gx.s.idx;
+  gx = null;
+};
+addEventListener('touchend', tEnd, { passive: true }); addEventListener('touchcancel', tEnd, { passive: true });
+// rueda / trackpad: un plato por gesto, ignorando la inercia
+let wLast = 0, wStep = 0, wAcc = 0;
+addEventListener('wheel', e => {
+  if (overlay() || e.ctrlKey) return;
+  const s = actSel(), now = performance.now(), cont = now - wLast < 220; wLast = now;
+  if (!s) return;
+  const dl = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, dir = Math.sign(dl);
+  if (!dir) return;
+  const busy = cont && now - wStep < 1200; // inercia del gesto anterior
+  const edge = atEdge(s, dir);
+  if (edge && !busy) { wAcc = 0; return; } // deja salir de la sección
+  e.preventDefault();
+  if (busy) return;
+  wAcc = cont ? wAcc + dl : dl;
+  if (Math.abs(wAcc) > 24) { wAcc = 0; wStep = now; stepSel(s, dir); }
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (overlay() || /input|textarea/i.test(e.target.tagName)) return;
+  const s = actSel(); if (!s) return;
+  const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (k && !atEdge(s, k)) { e.preventDefault(); stepSel(s, k); }
+});
+if (/[?&]debug/.test(location.search)) window.__c = { SEL };
+// medir de nuevo cuando cargan fuentes e imágenes (evita pines corridos)
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
+addEventListener('load', () => { if (scrollY < innerHeight) scrollTo(0, 0); ScrollTrigger.refresh(); });
 const topEl = document.querySelector('.top');
 const heroTop = () => topEl.classList.toggle('hero', scrollY < innerHeight * .25);
 addEventListener('scroll', heroTop, { passive: true }); heroTop();
