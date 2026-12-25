@@ -25,7 +25,7 @@ function puestos(i, n, modo) { // dónde va cada una de las 4 sillas: [x, z, gir
 export function crearSalon(caja, avisa) {
   const ren = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); caja.append(ren.domElement);
   const DPR = Math.min(devicePixelRatio || 1, 2.5); let dpr = DPR; ren.setPixelRatio(dpr); ren.toneMapping = THREE.CustomToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; ren.shadowMap.autoUpdate = false;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .06, 140), dec = crearDecor(scene), pm = new THREE.PMREMGenerator(ren), TL = new THREE.TextureLoader(), aniso = Math.min(8, ren.capabilities.getMaxAnisotropy());
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 1, .06, 140), dec = crearDecor(scene), otros = [], pm = new THREE.PMREMGenerator(ren), TL = new THREE.TextureLoader(), aniso = Math.min(8, ren.capabilities.getMaxAnisotropy());
   const est = { noche: true, plano: 1, listo: false }; let sucio = 2; const ver = () => { sucio = 2; };
   const plan = { value: 1 }, fondo = { value: new THREE.Color('#17140f') }, techo = new THREE.Group(), vecinos = new THREE.Group(), fijo = new THREE.Group(); scene.add(fijo, techo, vecinos);
 
@@ -103,6 +103,11 @@ export function crearSalon(caja, avisa) {
   const aro = new THREE.Mesh(new THREE.RingGeometry(.93, 1, 56).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd995', transparent: true, opacity: .95, depthWrite: false, toneMapped: false })); aro.visible = false; aro.renderOrder = 4; aro.raycast = () => {}; scene.add(aro);
   const marcoG = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#ffd995', transparent: true, opacity: .9, depthWrite: false, toneMapped: false, side: DS })); marcoG.visible = false; marcoG.renderOrder = 4; marcoG.raycast = () => {}; scene.add(marcoG);
 
+  /* ---------- personas en las mesas ocupadas: figuras grises (render/personas.py) ---------- */
+  const genteM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0 }), gente = []; let genteT = 0;
+  pideBin('personas.bin').then(buf => { const n = new DataView(buf).getUint32(0, true), B = 4 + n; for (const d of JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))) { const g = new THREE.BufferGeometry(), q = new Uint16Array(buf, B + d.p, d.v * 4), l = new Uint8Array(buf, B + d.c, d.v), p = new Float32Array(d.v * 3), c = new Float32Array(d.v * 3); for (let i = 0; i < d.v; i++) for (let k = 0; k < 3; k++) { p[i * 3 + k] = q[i * 4 + k] / 65535 * d.e[k] + d.a[k]; c[i * 3 + k] = (l[i] / 255) ** 2.2; }
+      g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf, B + d.x, d.i), 1)); const m = new THREE.InstancedMesh(g, genteM, MESAS.length); m.frustumCulled = false; m.raycast = () => {}; m.visible = false; gente.push(m); scene.add(m); } pintaMesas(); }).catch(() => {});
+
   /* ---------- mesas ---------- */
   let dist = [], animM = null; const Mm = new THREE.Matrix4(), M2 = new THREE.Matrix4(), M3 = new THREE.Matrix4(), CERO = new THREE.Matrix4().makeScale(0, 0, 0);
   // dist: [{ n, x, z, r, i, de, modo, tapado }] una por mesa, en metros del local
@@ -110,6 +115,7 @@ export function crearSalon(caja, avisa) {
   function pintaMesas() { if (!cab) return;
     dist.forEach((q, k) => { const a = actual[k]; Mm.makeRotationY(a.r).setPosition(a.x, 0, a.z); juego.j_madera.setMatrixAt(k, Mm); juego.j_negro.setMatrixAt(k, Mm); M2.copy(Mm).setPosition(a.x, .012, a.z); somI.setMatrixAt(k, M2); M2.copy(Mm).setPosition(a.x, .7652, a.z); tablas.setMatrixAt(k, q.mantel ? CERO : M2);
       const ps = puestos(q.i, q.de, q.modo); ['--', '-+', '+-', '++'].forEach((id, j) => { const p = ps[id], s = juego['s' + id] || juego['c' + id]; if (!p) { s.setMatrixAt(k, CERO); platos.setMatrixAt(k * 4 + j, CERO); return; } M2.makeRotationY(p[2]).setPosition(p[0], 0, p[1]).premultiply(Mm); s.setMatrixAt(k, M2); const lado = Math.abs(p[0]) > LARGO / 2; M3.makeTranslation(lado ? Math.sign(p[0]) * .56 : p[0] * .87, .762 + (q.mantel ? .0095 : 0), lado ? 0 : Math.sign(p[1]) * .27).premultiply(Mm); platos.setMatrixAt(k * 4 + j, q.sinPlatos ? CERO : M3); }); });
+    let hay = false; dist.forEach((q, k) => gente.forEach((g, v) => { const id = ['--', '++', '+-', '-+'][(v + k) % 4], p = v < (q.oc || 0) && puestos(0, 1)[id]; if (!p) return g.setMatrixAt(k, CERO); hay = true; const a = actual[k]; M2.makeRotationY(id[1] === '+' ? Math.PI : 0).setPosition(p[0], 0, p[1]).premultiply(Mm.makeRotationY(a.r).setPosition(a.x, 0, a.z)); g.setMatrixAt(k, M2); })); gente.forEach(g => { g.visible = hay; g.instanceMatrix.needsUpdate = true; }); if (!hay) { genteM.opacity = 0; genteT = 0; } else if (!genteT) genteT = performance.now();
     for (const i of [...Object.values(juego), somI, tablas, platos]) i.instanceMatrix.needsUpdate = true; ren.shadowMap.needsUpdate = true; ver(); }
   function mesas(d, ya) { dist = d; const de = actual.map(a => ({ ...a })), a = d.map((q, k) => { let r = q.r; while (r - de[k].r > Math.PI) r -= 2 * Math.PI; while (r - de[k].r < -Math.PI) r += 2 * Math.PI; return { x: q.x, z: q.z, r }; }); if (ya) { a.forEach((q, k) => Object.assign(actual[k], q)); animM = null; pintaMesas(); } else animM = { t0: performance.now(), de, a }; ver(); }
 
@@ -122,7 +128,7 @@ export function crearSalon(caja, avisa) {
   async function luz(no, n = 5) { const h = no ? 'noche' : 'dia', q = await trae(no), k = `${h}_mesa${n}`; if (!cab) await base; est.noche = no;
     for (const c of conLuz) { if (c.mapa) { c.m.lightMap = q[c.mapa]; c.m.lightMapIntensity = cab.mapas[h][c.mapa] * Math.PI; c.m.needsUpdate = true; } else { c.g.attributes.color.array.set(q.l.subarray(c.d.c * 3, (c.d.c + c.d.v) * 3)); c.g.attributes.color.needsUpdate = true; c.m.color.copy(c.base).multiplyScalar(c.d.l[h]); } }
     somM.map = q.s; somM.needsUpdate = true; CU.a.value = q.d; CU.b.value = q.f; brillan.forEach(m => m.color.copy(m.userData.c).multiplyScalar(m.userData.f * (no ? 1 : .16))); brillos.forEach(s => { s.material.opacity = s.userData.op * (no ? 1 : .12); });
-    lam.visible = no; lam.intensity = no ? 5.5 : 0; sol.visible = !no; sol.intensity = no ? 0 : 1.1; som.opacity = no ? .46 : .3; scene.environmentIntensity = 1; expo(); est.listo = true; pintaMesas(); refleja(n); ver(); }
+    genteM.color.set(no ? '#6d6560' : '#a9a9ab'); lam.visible = no; lam.intensity = no ? 5.5 : 0; sol.visible = !no; sol.intensity = no ? 0 : 1.1; som.opacity = no ? .46 : .3; scene.environmentIntensity = 1; expo(); est.listo = true; pintaMesas(); refleja(n); ver(); }
   function refleja(n) { const k = `${est.noche ? 'noche' : 'dia'}_mesa${n}`; hdrAct = k; reflejo(k).then(e => { if (hdrAct !== k) return; scene.environment = e; scene.environmentRotation.set(0, ALAS[MESAS[n - 1].ala].rot + Math.PI / 2, 0); ver(); }, () => {}); }
   const expo = () => { ren.toneMappingExposure = 2 ** (est.noche ? .85 + .75 * plan.value : .25 - .3 * plan.value); };
   const base = pideBin('local.bin').then(b => { monta(b); mesas(MESAS.map(m => ({ n: m.n, x: m.x, z: m.z, r: giroDe(m.n), i: 0, de: 1 })), 1); });
@@ -157,7 +163,8 @@ export function crearSalon(caja, avisa) {
     if (vuelo) { const k = quieto ? 1 : Math.min(1, (performance.now() - vuelo.t0) / vuelo.ms), e = suave(k), a = vuelo.de; for (const q of CL) C[q] = q === 'd' || q === 'fov' ? Math.exp(Math.log(a[q]) + (Math.log(G[q]) - Math.log(a[q])) * e) : a[q] + (G[q] - a[q]) * e; mov = true; if (k >= 1) { const o = vuelo.ok; vuelo = null; o(); } }
     else { if (!tocando && Math.abs(vx) + Math.abs(vy) > 2e-4) { const k = Math.exp(-dt / 220); G.az -= vx * dt / 16; G.el = lim(G.el + vy * dt / 16, ...zona.el); vx *= k; vy *= k; mov = true; } const k = quieto ? 1 : 1 - Math.exp(-dt / 55); for (const q of CL) { const f = G[q] - C[q]; if (Math.abs(f) > 1e-4) { C[q] += f * k; mov = true; } else C[q] = G[q]; } }
     if (animM) { const k = quieto ? 1 : Math.min(1, (performance.now() - animM.t0) / 520), e = suave(k); actual.forEach((q, i) => { for (const p of ['x', 'z', 'r']) q[p] = animM.de[i][p] + (animM.a[i][p] - animM.de[i][p]) * e; }); if (k >= 1) animM = null; pintaMesas(); }
-    const a = dec.anima(t, quieto); if (a === true) { ren.shadowMap.needsUpdate = true; ver(); } else if (a && C.p < .5 && (t / 40 | 0) !== ((t - dt) / 40 | 0)) sucio = Math.max(sucio, 1);
+    if (genteT && genteM.opacity < 1) { genteM.opacity = quieto ? 1 : Math.min(1, (performance.now() - genteT) / 500); genteM.transparent = genteM.opacity < 1; genteM.needsUpdate = !genteM.transparent; ver(); }
+    const a = [dec, ...otros].reduce((s, d) => { const x = d.anima(t, quieto); return s === true || x === true ? true : s || x; }, false); if (a === true) { ren.shadowMap.needsUpdate = true; ver(); } else if (a && C.p < .5 && (t / 40 | 0) !== ((t - dt) / 40 | 0)) sucio = Math.max(sucio, 1);
     if (mov) ver();
     // si el celular no alcanza, baja un poco la resolución mientras se mueve y la recupera al quedar quieto
     if (mov) { media = media * .9 + dt * .1; quietoT = t; if (media > 27 && dpr > 1.1) { dpr = Math.max(1, dpr * .82); ren.setPixelRatio(dpr); media = 16; } } else if (dpr < DPR && t - quietoT > 260) { const v = dpr; dpr = DPR; ren.setPixelRatio(dpr); media = v < DPR ? 20 : 12; bajo = v; ver(); }
@@ -168,6 +175,8 @@ export function crearSalon(caja, avisa) {
   const rayo = new THREE.Raycaster(), p2 = new THREE.Vector2(), apunta = (x, y) => { rayo.setFromCamera(p2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return rayo; };
   const pv = V(0, 0, 0), pantalla = p => { pv.copy(p).project(cam); return { x: (pv.x + 1) / 2 * innerWidth, y: (1 - pv.y) / 2 * innerHeight, ok: pv.z < 1 }; };
   return { mesaEn: k => actual[k], ren, scene, cam, dec, C, G, est, base, luz, trae, refleja, mesas, talla, lleva, gira, ancla, frena, cuadro, ver, apunta, pantalla, get volando() { return !!vuelo; }, set tocando(v) { tocando = v; if (v) { vx = vy = 0; } }, set zona(z) { zona = z; }, get zona() { return zona; },
+    // montajes de las otras reservas: [{ piezas, marco, mesas, paleta, texto }]
+    ajenos(l) { while (otros.length < l.length) otros.push(crearDecor(scene)); otros.forEach((d, i) => d.pinta(l[i] || { piezas: [], marco: { x: 0, z: 0, r: 0 }, mesas: [], paleta: 'rosa', texto: '' })); ver(); },
     fondo(c) { fondo.value.set(c).convertLinearToSRGB(); ver(); },
     decora(e) { dec.pinta(e); neon.intensity = 0; const l = dec.neon(); if (l) { neon.position.copy(l); neon.intensity = est.noche ? 1.5 : .35; } const o = e.marco, s = Math.sin(o.r), c = Math.cos(o.r), en = (x, y, z) => V(o.x + x * c + z * s, y, o.z - x * s + z * c); lam.position.copy(en(0, 2.62, 0)); lam.target.position.copy(en(0, 0, 0)); sol.position.set(o.x + 2.6, 5.2, o.z + 2.6); sol.target.position.set(o.x, .3, o.z); pisoS.position.set(o.x, .016, o.z); ren.shadowMap.needsUpdate = true; ver(); },
     elegido(p, radio) { aro.visible = !!p; if (p) { aro.position.copy(p); aro.scale.setScalar(radio); } ver(); },

@@ -64,7 +64,7 @@ h1{font-size:clamp(32px,8.6vw,44px)}h2{font-size:24px}
 /* plano: una barra delgada con lo que ya eligió */
 #p1{max-width:520px;padding:10px 12px max(10px,env(safe-area-inset-bottom))}
 #cuando{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 14px;border-radius:16px;border:1px solid var(--lin);background:rgba(244,234,217,.05);text-align:left}#cuando svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--gold2);stroke-width:1.6;stroke-linecap:round}#cuando span{flex:1;min-width:0;line-height:1.25}#cuando b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cuando small{font-size:14.5px;color:var(--mut)}#cuando i,.cam2{font-style:normal;font-weight:500;font-size:15px;color:var(--gold2);text-decoration:underline;text-underline-offset:3px}.cam2{padding:4px 8px;margin-left:4px}
-.ley{display:flex;flex-wrap:wrap;gap:4px 16px;margin:9px 4px 0;font-size:14px;color:var(--mut)}.ley i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--ok)}.ley .o i{background:#6e574f}.ley .ej{margin-left:auto}
+.ley{display:flex;flex-wrap:wrap;gap:4px 16px;margin:9px 4px 0;font-size:14px;color:var(--mut)}.ley i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:-1px;background:var(--ok)}.ley .o i{background:#a29d99}.ley .ej{margin-left:auto}
 .rot{pointer-events:none;translate:-50% -50%;font-size:14px;font-weight:600;letter-spacing:.02em;padding:3px 10px;border-radius:99px;background:rgba(23,20,15,.72);color:var(--cream)}
 #cab2{position:fixed;z-index:3;right:14px;bottom:calc(var(--pan,0px) + 58px);display:flex;flex-direction:column;align-items:flex-end;gap:8px}#cab2 .pil{height:44px}#centro{width:44px;padding:0}
 #plano2{position:fixed;inset:70px 10px 0;display:flex;align-items:center;justify-content:center;background:var(--bg);inset:0;padding:66px 12px 12px;z-index:1}
@@ -74,6 +74,7 @@ h1{font-size:clamp(32px,8.6vw,44px)}h2{font-size:24px}
 /* marcas flotantes */
 .mk{position:absolute;left:0;top:0;will-change:transform}
 .mesa{min-width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:var(--ok);color:#10200f;font-weight:700;font-size:17px;border:2px solid rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+.mesa.mesa:disabled{min-width:0;width:auto;height:21px;padding:0 8px;margin:0;translate:-50% -50%;border-radius:99px;border:1px solid rgba(255,255,255,.28);background:rgba(58,54,52,.94);color:#e4dfd8;font-size:12px;font-weight:600;text-decoration:none;opacity:1;box-shadow:none;z-index:-1}
 .mesa.mia{background:var(--gold);box-shadow:0 0 0 4px rgba(217,178,111,.35),0 6px 18px rgba(0,0,0,.5)}.mesa.chica{min-width:28px;height:28px;margin:-14px 0 0 -14px;font-size:15px;border-width:1.500px}.mueve .mesa{opacity:.9}.mesa[disabled]{background:#4b3d38;color:#cdbcb4;border-color:#8b766e;cursor:not-allowed;text-decoration:line-through}
 #menu{z-index:3;pointer-events:auto;display:flex;gap:2px;padding:4px;border-radius:99px;background:rgba(23,20,15,.94);border:1px solid var(--lin);translate:-50% -100%}
 #menu button{height:44px;padding:0 15px;font-weight:500;border-radius:99px;white-space:nowrap}#menu:has(b) button{padding:0 11px}#menu{max-width:calc(100vw - 16px);width:max-content}#menu b{align-self:center;padding:0 4px 0 13px;font-weight:600;color:var(--gold2);white-space:nowrap}#menu button:hover{background:rgba(244,234,217,.1)}
@@ -106,6 +107,8 @@ a.pil{color:inherit;text-decoration:none}
 @media(max-width:380px){.top .pil span{display:none}}
 @media(max-height:700px){#ls>li{margin-bottom:9px}#ls>li>b{margin-bottom:4px}#pc{padding-top:11px}#pc>p{display:none}.dia{height:50px}#horas button{height:38px}#horas{min-height:83px}#pc h2{font-size:21px}#ls{margin-top:8px}#ls .pas,.per .pas{height:40px}.pas button{height:38px}#pc .btn{min-height:46px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:359px){#tabs button{font-size:13px;padding-left:5px;padding-right:5px}.bar{gap:5px}#reservar{padding:0 11px;font-size:14px;flex:0 0 auto}#tabs{min-width:0;flex:1 1 auto}}
+@media(max-width:899px) and (max-height:610px){#p3{max-height:calc(100dvh - 12px);padding-top:10px}#p3 textarea{height:44px}#p3 .cam input{height:42px}#p3 .cam{margin-top:7px}}
 </style>
 </head>
 <body>
