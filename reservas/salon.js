@@ -137,7 +137,18 @@ export function crearSalon(caja, avisa) {
     const f = C.fov, arriba = ojo.y > 3.3; techo.visible = !arriba; vecinos.visible = !arriba; cam.fov = f; const w = innerWidth, h = innerHeight; cam.aspect = w / h; cam.setViewOffset(w, h, C.la / 2, C.al / 2, w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); expo(); }
   let corto = 1, talX = 0, talY = 0; function talla() { if (talX === innerWidth && talY === innerHeight) return; talX = innerWidth; talY = innerHeight; ren.setSize(talX, talY); ver(); }
   function gira(dx, dy) { vuelo = null; G.az -= dx; G.el = lim(G.el + dy, ...zona.el); vx = dx; vy = dy; ver(); }
-  function mueve(dx, dy) { vuelo = null; const k = 2 * Math.tan(C.fov * rad / 2) * C.d / innerHeight, s = Math.sin(C.az), c = Math.cos(C.az), e = Math.max(.35, Math.sin(C.el)); let x = G.x - (dx * c + dy * s / e) * k, z = G.z - (-dx * s + dy * c / e) * k; const q = Math.hypot(x - zona.x, z - zona.z); if (q > zona.r) { x = zona.x + (x - zona.x) * zona.r / q; z = zona.z + (z - zona.z) * zona.r / q; } G.x = x; G.z = z; ver(); }
+  /* mover y acercar anclado a los dedos: lo que está debajo del dedo se queda debajo del dedo. (x0,y0) → (x1,y1) en pantalla; cambia() ajusta distancia, lente o giro */
+  const porPx = () => 2 * Math.tan(G.fov * rad / 2) * G.d / innerHeight;
+  function bajo2(x, y) { // punto que toca el dedo, visto desde donde va a quedar la cámara: el piso (plano) o el plano de la mesa (vista)
+    const k = porPx(), a = (x - (innerWidth - G.la) / 2) * k, b = (y - (innerHeight - G.al) / 2) * k, s = Math.sin(G.az), c = Math.cos(G.az), se = Math.sin(G.el), ce = Math.cos(G.el);
+    const q = [a * c + b * s * se, -b * ce, -a * s + b * c * se]; if (G.p < .5) return q;
+    const ex = s * ce * G.d, ey = se * G.d, ez = c * ce * G.d, t = ey / Math.max(.12 * G.d, ey - q[1]); return [ex + (q[0] - ex) * t, 0, ez + (q[2] - ez) * t]; }
+  function ancla(x0, y0, x1, y1, cambia, ya) {
+    vuelo = null; vx = vy = 0; const a = bajo2(x0, y0); cambia?.(G); const b = bajo2(x1, y1); let x = G.x + a[0] - b[0], y = G.y + a[1] - b[1], z = G.z + a[2] - b[2];
+    // al alejarse del todo el lugar vuelve solo al centro; así nunca queda perdido
+    const R = zona.r * (zona.base ? lim(1.15 - G.d / zona.base, .04, .9) : 1), q = Math.hypot(x - zona.x, z - zona.z); if (q > R) { x = zona.x + (x - zona.x) * R / q; z = zona.z + (z - zona.z) * R / q; }
+    G.x = x; G.z = z; if (G.p < .5) G.y = lim(y, .35, 2.1); if (ya) Object.assign(C, { x: G.x, y: G.y, z: G.z, d: G.d, fov: G.fov, az: G.az, el: G.el }); ver(); }
+  const frena = () => { vuelo?.ok(); vuelo = null; vx = vy = 0; Object.assign(G, { x: C.x, y: C.y, z: C.z, d: C.d, fov: C.fov, az: C.az, el: C.el, p: Math.round(C.p) }); };
 
   /* ---------- cuadro a cuadro: solo dibuja si algo cambió ---------- */
   let ult = 0, media = 12, quietoT = 0; 
@@ -156,7 +167,7 @@ export function crearSalon(caja, avisa) {
   let bajo = 0;
   const rayo = new THREE.Raycaster(), p2 = new THREE.Vector2(), apunta = (x, y) => { rayo.setFromCamera(p2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2), cam); return rayo; };
   const pv = V(0, 0, 0), pantalla = p => { pv.copy(p).project(cam); return { x: (pv.x + 1) / 2 * innerWidth, y: (1 - pv.y) / 2 * innerHeight, ok: pv.z < 1 }; };
-  return { ren, scene, cam, dec, C, G, est, base, luz, trae, refleja, mesas, talla, lleva, gira, mueve, cuadro, ver, apunta, pantalla, get volando() { return !!vuelo; }, set tocando(v) { tocando = v; if (v) { vx = vy = 0; } }, set zona(z) { zona = z; }, get zona() { return zona; },
+  return { mesaEn: k => actual[k], ren, scene, cam, dec, C, G, est, base, luz, trae, refleja, mesas, talla, lleva, gira, ancla, frena, cuadro, ver, apunta, pantalla, get volando() { return !!vuelo; }, set tocando(v) { tocando = v; if (v) { vx = vy = 0; } }, set zona(z) { zona = z; }, get zona() { return zona; },
     fondo(c) { fondo.value.set(c).convertLinearToSRGB(); ver(); },
     decora(e) { dec.pinta(e); neon.intensity = 0; const l = dec.neon(); if (l) { neon.position.copy(l); neon.intensity = est.noche ? 1.5 : .35; } const o = e.marco, s = Math.sin(o.r), c = Math.cos(o.r), en = (x, y, z) => V(o.x + x * c + z * s, y, o.z - x * s + z * c); lam.position.copy(en(0, 2.62, 0)); lam.target.position.copy(en(0, 0, 0)); sol.position.set(o.x + 2.6, 5.2, o.z + 2.6); sol.target.position.set(o.x, .3, o.z); pisoS.position.set(o.x, .016, o.z); ren.shadowMap.needsUpdate = true; ver(); },
     elegido(p, radio) { aro.visible = !!p; if (p) { aro.position.copy(p); aro.scale.setScalar(radio); } ver(); },
