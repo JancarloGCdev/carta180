@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#17140f">
 <meta name="claude:search" content="Prototipo de carta visual para 180° Café Cocina Momentos, pensada para celular y con estilo elegante: tonos oscuros con dorado y el arco iluminado del logo. La portada muestra la hamburguesa entera, que se abre por capas al bajar. Cada categoría cambia de plato con una animación distinta, tiene flechas y dos minijuegos (Arma la 180 y ¿Cuál cuesta más?). La ficha Ver de cerca cabe en una sola pantalla y el menú Carta trae buscador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2317140f%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Georgia%22 font-size=%2224%22 text-anchor=%22middle%22 fill=%22%23d9b26f%22%3E180%C2%B0%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/platos/hamburguesa-real.webp" fetchpriority="high">
 <script>
 // ¿a dónde se llega? de vuelta desde las reservas o tras recargar: al mismo plato donde se iba. window.__va = { id, i } o { y }
@@ -644,6 +644,60 @@ footer small{display:block;margin-top:12px;opacity:.7}
   .md .th>*{max-height:30svh;width:auto;max-width:100%}
   .dat{margin-top:12px!important}
 }
+/* precios: letra de texto, gruesa y con números parejos, para leerlos de una */
+.info .pr,.sh-p,.pp,.md .pp,.mcard .mp,.cmb em,.mres .tt b,.mst .tot b,#b2t,.sh-pair em,.pair .px,.cr .px,.res em{font-family:var(--f-body);font-weight:700;font-style:normal;letter-spacing:-.005em;font-variant-numeric:lining-nums tabular-nums}
+.info .pr{font-size:clamp(28px,7.6vw,40px)}.sh-p{font-size:clamp(27px,7.2vw,38px)}.md .pp{font-size:20px}.mcard .mp{font-size:24px}.cmb em{font-size:17px}.sh-pair em,.pair .px{font-size:1.12em;white-space:nowrap}.cr .px{color:var(--gold2);white-space:nowrap}
+.info .pr s,.sh-p s,.pp s,.mcard .mp s,.md .pp s{font-weight:500;font-size:.52em;opacity:.8;letter-spacing:0}
+.sh-dish .lyh .lreal{position:absolute;left:0;top:0;width:100%;height:auto;max-height:none;z-index:9;pointer-events:none}.sh-dish .lyh .ing{opacity:0}.sh-p{align-self:flex-start}
+.b2 span,#b2t{font-size:15px;letter-spacing:-.02em}.b2::before{inset:13px}
+/* ver de cerca: acercar con dos dedos, doble toque, rueda o el botón de la lupa */
+.sh-stage{touch-action:none;cursor:zoom-in}.sh-zoom{position:relative;transform-origin:0 0}.sh.zg .sh-zoom{will-change:transform}
+.sh .sh-arch,.sh .sh-spot,.sh .sh-info{transition:opacity .3s}.sh.zm .sh-info,.sh.zm .sh-arch,.sh.zm .sh-spot{opacity:0;pointer-events:none}.sh.zm,.sh.zm *{touch-action:none}.sh.zm .sh-stage{z-index:4;cursor:grab}.sh.zm .sh-dish .dish{filter:none}
+.sh-bot .sh-lup{width:44px;padding:0;display:grid;place-items:center}.sh-lup svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}.sh-lup[aria-pressed=true] .mas{display:none}
+.sh .sh-hint{position:absolute;z-index:5;left:50%;bottom:0;translate:-50% 0;white-space:nowrap;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.42);font-size:13px;letter-spacing:0;text-transform:none;opacity:0;transition:opacity .4s;pointer-events:none}.sh .sh-hint.si{opacity:1}
+/* pantallas bajas (con las barras del navegador puestas): nada encima de nada y sin texto cortado */
+.sh-p{margin-top:8px}.sh-info>*{flex-shrink:0}
+@media(max-width:899px){
+  #hb{width:min(82vw,420px,calc((100svh - 330px)/.85))}
+  .sh .sh-hint{bottom:auto;top:-44px}
+  .sh-stage{height:clamp(200px,calc(100svh - 402px),46svh)}.sh-info{top:calc(max(12px,env(safe-area-inset-top)) + 54px + clamp(200px,calc(100svh - 402px),46svh))}
+}
+@media(max-width:899px) and (max-height:710px){.hin .sub{display:none}.sh-d{-webkit-line-clamp:3;font-size:14px;line-height:1.42;margin:8px 0}.sh-al{margin-top:8px}.sh-info{padding-top:8px}}
+@media(max-width:899px) and (max-height:600px){.hin{padding-top:80px}.hin h1{font-size:40px;margin-top:0}.sh-pair{display:none}.sh-stage{height:clamp(200px,calc(100svh - 334px),46svh)}.sh-info{top:calc(max(12px,env(safe-area-inset-top)) + 54px + clamp(200px,calc(100svh - 334px),46svh))}.swh{display:none}}
+.trk{position:absolute;z-index:7;left:12px;right:12px;top:30%;text-align:center;pointer-events:none;opacity:0;text-shadow:0 2px 18px rgba(0,0,0,.75)}.trk small,.trk span{display:block;font:500 15px/1.35 var(--f-body);color:var(--cream)}.trk small{color:var(--gold2);letter-spacing:.06em}.trk b{display:block;font:italic 400 clamp(38px,11vw,56px)/1.05 var(--f-disp);color:var(--cream);margin:4px 0 8px}
+@media(max-width:899px) and (max-height:650px){#hb{width:min(82vw,calc((100svh - 346px)/.85))}}
+@media(min-width:600px) and (max-width:899px) and (max-height:900px){.hin .sub{display:none}}
+@media(max-width:599px) and (max-height:650px){.b1{top:-5%}}@media(min-width:600px) and (max-width:899px) and (max-height:900px){#hb{width:350px}.b1{top:-5%}}
+.mcard .th{flex:0 1 auto;min-height:0;max-height:calc(100% - 118px);width:auto;height:84%;max-width:88%}.mcard .th>*{width:auto;height:100%;max-width:100%;object-fit:contain}.mcard .th .ph{width:auto;height:92%}.mcard>b,.mcard>.mp,.mcard>.mk2{flex:0 0 auto}
+@media(max-width:899px) and (max-height:710px){.msub,.vsub{display:none}.deck{height:min(calc(100svh - 300px),440px)}.mcard b{font-size:25px}.vis{padding:60px 18px 14px}.md .th{max-height:21svh}.mst{margin:12px auto 0}.gos{margin-top:12px}}
+@media(max-width:899px) and (max-height:600px){.md .th{max-height:17svh}.deck{height:calc(100svh - 270px)}}
+@media(max-width:899px) and (max-height:710px){.mt{margin-top:14px}.md .th>*{max-height:21svh;width:auto;max-width:100%}.vis h2{font-size:30px}}
+@media(max-width:899px) and (max-height:650px){.vis{padding-top:56px}.vis h2{font-size:27px;margin:5px auto 10px}.md .th,.md .th>*{max-height:16svh}.md .see{display:none}.gos{margin-top:9px;gap:6px}.gos a{padding:8px 14px;font-size:13px}.mst .tot{margin-top:5px}}
+@media(min-width:900px) and (max-height:800px){.md .th,.md .th>*{max-height:26svh}}
+@media(max-width:899px) and (max-height:600px){.mres{margin-top:-18px}}
+/* Match de antojos: carta grande tipo app de citas, en rojos */
+#quiz h2 em{color:#ff6b74}#quiz .k{color:#ff8d8f}
+.mpr{display:flex;gap:4px;margin:0 4px 10px}.mpr[hidden]{display:none}.mpr i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.18);transition:background .3s}.mpr i.on{background:#ff5a64}
+.mcard{display:block;padding:0;overflow:hidden;border-radius:22px;border:0;text-align:left;color:#fff;background:radial-gradient(75% 48% at 50% 38%,color-mix(in srgb,var(--ra) 72%,#ff9a8c),transparent 76%),linear-gradient(180deg,var(--ra),var(--rb) 92%);box-shadow:0 22px 46px rgba(20,0,4,.55)}
+.mcard::before,.mcard::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.mcard::before{z-index:1;background:linear-gradient(transparent 48%,rgba(20,2,6,.88) 88%)}
+.mcard::after{z-index:3;box-shadow:inset 0 0 0 4px rgba(255,90,100,var(--si,0)),inset 0 0 0 4px rgba(255,255,255,calc(var(--no,0)*.75));background:rgba(12,4,6,calc(var(--no,0)*.45))}
+.mcard .th{position:absolute;left:0;right:0;top:4%;bottom:104px;width:auto;height:auto;max-width:none;max-height:none;aspect-ratio:auto;display:grid;place-items:center}
+.mcard .th>*{width:100%;height:100%;max-width:none;object-fit:contain;filter:drop-shadow(0 20px 20px rgba(30,0,4,.5))}.mcard .th svg.dish{transform:scale(1.32)}.mcard .th .foto{width:88%;height:92%}.mcard .th .ph{width:auto;height:88%}
+.mcard .mi{position:absolute;z-index:2;left:20px;right:20px;bottom:16px}.mcard .mk2{font:500 13px/1 var(--f-body);letter-spacing:0;text-transform:none;color:#ffc9c4}
+.mcard .mln{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:5px 0 4px}.mcard b{font-size:clamp(23px,6.6vw,29px);line-height:1.05;min-width:0}.mcard .mp{color:#fff;font-size:22px;flex:none}
+.mcard .mi p{margin:0;font-size:13.5px;line-height:1.35;color:rgba(255,240,236,.86);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stp{z-index:4;top:26px;border-width:3px;font-weight:700;font-size:19px;letter-spacing:.02em;text-transform:none;padding:5px 13px}.stp.si{color:#fff;background:#f0334a;border-color:#f0334a}.stp.no{color:#fff;border-color:#fff;background:rgba(20,4,8,.35)}
+.mbt{gap:16px;margin-top:20px}.mbt button{display:grid;place-items:center;padding:0;transition:background .2s,opacity .2s}.mbt svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;width:30px;height:30px}
+.mbt .mno{background:#fff;border-color:#fff;color:#e0283f;box-shadow:0 8px 20px rgba(0,0,0,.35)}.mbt .msi{background:linear-gradient(145deg,#ff5d68,#d3163a);border:0;color:#fff;box-shadow:0 8px 22px rgba(224,30,60,.45)}.mbt .msi svg{fill:currentColor;stroke:none;width:34px;height:34px}
+.mbt .mch{width:46px;height:46px;color:#ffb3b0;border-color:rgba(255,150,150,.35)}.mbt .mch svg{width:22px;height:22px;stroke-width:1.9}.mbt button:disabled{opacity:.35;cursor:default}
+.cor{position:absolute;left:0;top:0;z-index:30;font:normal 20px/1 var(--f-body);color:#ff4d5e;pointer-events:none}
+#quiz .mres .pf{color:#ff7a82}#quiz .mres .cmb em{color:#fff}#quiz .cmb .pl{color:#ff6b74}#quiz .mres .btn:not(.gh){background:linear-gradient(145deg,#f5475a,#c9143a);border-color:transparent;color:#fff}#quiz .mres .btn:not(.gh) i{background:rgba(255,255,255,.2);color:#fff}
+@media(max-width:899px) and (max-height:710px){.mbt{margin-top:16px}.mcard .mi p{-webkit-line-clamp:1}.mcard .th{bottom:88px}}
+@media(max-width:759px){.info h3.lgo{font-size:clamp(23px,6.5vw,30px);line-height:1.08}}
+.mcard .th svg.dish{transform:translateY(-7%) scale(1.32)}
+@media(max-width:899px) and (max-height:600px){.mcard .th svg.dish{transform:translateY(-15%) scale(1.02)}}
+@media(min-width:900px){#quiz .msub{max-width:none;margin-bottom:14px}.deck{height:min(calc(100svh - 372px),460px)}}
 </style>
 </head>
 <body>
@@ -708,7 +762,7 @@ footer small{display:block;margin-top:12px;opacity:.7}
   <svg class="logo wm" viewBox="0 0 300 170" aria-hidden="true"><use href="#lg"/></svg>
   <div class="dood" aria-hidden="true"></div>
   <div class="sh-top"><svg class="logo" viewBox="0 0 300 170" aria-hidden="true"><use href="#lg"/></svg><button class="sh-x" type="button" aria-label="Cerrar">✕</button></div>
-  <div class="sh-stage"><svg class="sh-arch glow" viewBox="0 0 300 160" aria-hidden="true"><path d="M8 156 A142 142 0 0 1 292 156" pathLength="1"/></svg><div class="sh-spot"></div><div class="sh-dish"></div></div>
+  <div class="sh-stage"><svg class="sh-arch glow" viewBox="0 0 300 160" aria-hidden="true"><path d="M8 156 A142 142 0 0 1 292 156" pathLength="1"/></svg><div class="sh-spot"></div><div class="sh-zoom"><div class="sh-dish"></div></div><span class="sh-hint"></span></div>
   <div class="sh-info">
     <span class="k sh-k"></span>
     <h2 class="sh-n"></h2>
@@ -719,7 +773,7 @@ footer small{display:block;margin-top:12px;opacity:.7}
     <button class="sh-pair" type="button"></button>
     <p class="sh-al"></p>
   </div>
-  <div class="sh-bot"><button class="sh-prev" type="button" aria-label="Plato anterior">‹</button><span class="sh-cnt"></span><button class="sh-inn" type="button" aria-pressed="false">Separar</button><button class="sh-next" type="button" aria-label="Plato siguiente">›</button></div>
+  <div class="sh-bot"><button class="sh-prev" type="button" aria-label="Plato anterior">‹</button><span class="sh-cnt"></span><button class="sh-inn" type="button" aria-pressed="false">Separar</button><button class="sh-lup" type="button" aria-pressed="false" aria-label="Acercar"><svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20 20M7.800 10.500h5.400"/><path class="mas" d="M10.500 7.800v5.400"/></svg></button><button class="sh-next" type="button" aria-label="Plato siguiente">›</button></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
@@ -746,14 +800,14 @@ const ARCH = '<path d="M8 156 A142 142 0 0 1 292 156" pathLength="1"/>';
 const T = {
   inicio:    { bg: '#17140f', fg: '#f4ead9' },
   favoritos: { bg: '#211a12', fg: '#f4ead9', acc: '#d9b26f', st: 'brush', fall: ['star', 'star', 'sesame'], mode: 'dial', dood: ['star', 'bun', 'cup', 'cherry'] },
-  picar:     { bg: '#4a2913', fg: '#f7ecdc', acc: '#f4b860', st: 'drip', fall: ['nacho', 'chili', 'nacho'], rueda: 1, mode: 'dial', dood: ['nacho', 'chili', 'drop'] },
+  picar:     { bg: '#6b1512', fg: '#fbeedd', acc: '#ffc766', st: 'drip', fall: ['nacho', 'chili', 'nacho'], rueda: 1, mode: 'dial', dood: ['nacho', 'chili', 'drop'] },
   sanduches: { bg: '#431b1a', fg: '#f6ebdc', acc: '#e2b46b', st: 'brush', fall: ['sesame', 'tomato', 'leaf', 'sesame'], mode: 'dialL', dood: ['bun', 'slice', 'leaf'] },
-  platos:    { bg: '#2e3015', fg: '#f4efdc', acc: '#dcc06c', st: 'circle', fall: ['leaf', 'pepper', 'tomato'], rueda: 1, mode: 'dial', dood: ['leaf', 'fork', 'slice'] },
+  platos:    { bg: '#241d1f', fg: '#f6ebe2', acc: '#f2a48a', st: 'circle', fall: ['tomato', 'sesame', 'tomato'], rueda: 1, mode: 'dial', dood: ['fork', 'slice', 'star'] },
   cafe:      { bg: '#2c1c12', fg: '#f4e6d2', acc: '#d6a26a', st: 'wave', p2: '#4a3324', fall: ['bean'], mode: 'dial', dood: ['bean', 'cup'] },
-  bebidas:   { bg: '#123a37', fg: '#eef5f0', acc: '#e8c77e', st: 'bubbles', p2: '#1f5a54', fall: ['ice', 'lemon'], mode: 'diag', dood: ['ice', 'lemon', 'drop'] },
+  bebidas:   { bg: '#17213d', fg: '#eef1f8', acc: '#f0cb86', st: 'bubbles', p2: '#26355e', fall: ['ice', 'lemon'], mode: 'diag', dood: ['ice', 'lemon', 'drop'] },
   postres:   { bg: '#4b1d33', fg: '#f9ebe7', acc: '#f0b9a4', st: 'sprinkle', fall: ['cherry', 'star'], rueda: 1, mode: 'dialL', dood: ['cherry', 'star', 'drop'] },
   juego:     { bg: '#15120e', fg: '#f4ead9' },
-  quiz:      { bg: '#1a1611', fg: '#f4ead9' },
+  quiz:      { bg: '#2b0a10', fg: '#f4ead9' },
   vis:       { bg: '#100d0a', fg: '#f4ead9' }
 };
 const DOOD = {
@@ -839,7 +893,7 @@ const ING = [ // b = caja de la capa dentro de la foto [x, y, ancho, alto] en an
 ];
 const ZI = [5, 4, 2, 3, 1];
 hb.style.aspectRatio = `1 / ${HR}`;
-hb.innerHTML = '<div class="gsh"></div>' + ING.map((l, i) => `<div class="ing" style="left:${l.b[0] * 100}%;top:${(l.b[1] / HR * 100).toFixed(2)}%;width:${l.b[2] * 100}%;z-index:${ZI[i]}"><div class="br"><img src="img/hb2/${l.f}.webp" alt="" decoding="async"><span class="hlb ${i % 2 ? 'l' : 'r'}"><b>${l.n}</b><small>${l.k} KCAL</small></span></div></div>`).join('') +
+hb.innerHTML = '<div class="gsh"></div>' + ING.map((l, i) => `<div class="ing" style="left:${l.b[0] * 100}%;top:${(l.b[1] / HR * 100).toFixed(2)}%;width:${l.b[2] * 100}%;z-index:${ZI[i]}"><div class="br"><img src="img/hb3/${l.f}.webp" alt="" decoding="async"><span class="hlb ${i % 2 ? 'l' : 'r'}"><b>${l.n}</b><small>${l.k} KCAL</small></span></div></div>`).join('') +
   `<img class="real" src="${HB.foto}" alt="" decoding="sync">`;
 const hly = [...hb.querySelectorAll('.ing')], hlb = [...hb.querySelectorAll('.hlb')], hreal = hb.querySelector('.real');
 g.set(hlb, { yPercent: -50 });
@@ -1071,6 +1125,7 @@ function render(s, force) {
     const d = i - p;
     if (Math.abs(d) > 2.3) { b.style.visibility = 'hidden'; return; }
     const q = place(s, d);
+    if (s.tapa && Math.abs(d) > .5) q.op *= Math.max(0, Math.min(1, Math.abs(p - Math.round(p)) * 7 - .15));
     b.style.visibility = q.op < .01 ? 'hidden' : '';
     b.style.transform = `translate3d(${(q.x - D * .59).toFixed(1)}px,${(q.y - (b._h || D) / 2).toFixed(1)}px,0) scale(${q.sc.toFixed(3)}) ${q.rot}`;
     b.style.opacity = q.op.toFixed(3);
@@ -1089,11 +1144,12 @@ function fillInfo(s, i) {
   const p = s.its[i], f = s.info, pr = pairOf(p);
   f.querySelector('.nb').textContent = `N.º ${pad(i + 1)}`;
   f.querySelector('.nm').innerHTML = `<span class="hlw">${BRUSH}${esc(p.n)}</span>`;
-  f.querySelector('.ds').textContent = p.d;
+  f.querySelector('.ds').textContent = p.d; f.querySelector('.nm').classList.toggle('lgo', p.n.length > 20);
+  s.tapa = s.rd ? f.querySelector('.nm .hlw').offsetWidth > innerWidth - 185 : false; // nombre ancho: el plato vecino espera fuera de la vista
   f.querySelector('.tags').innerHTML = tagsOf(p).slice(0, 2).map(t => `<span>${esc(t)}</span>`).join('');
   f.querySelector('.pr').innerHTML = `<span class="hlw">${BRUSH}${priceHTML(p)}</span>`;
   const pb = f.querySelector('.pair');
-  pb.innerHTML = pr ? `<small>Va perfecto con</small><u>${esc(pr.n)}</u> · ${C.fmt(pr.p)}` : '';
+  pb.innerHTML = pr ? `<small>Va perfecto con</small><u>${esc(pr.n)}</u> · <span class="px">${C.fmt(pr.p)}</span>` : '';
   pb.dataset.id = pr ? pr.id : '';
   s.cn.textContent = pad(i + 1);
   s.prv.disabled = i === 0; s.nxt.disabled = i === s.n - 1;
@@ -1158,36 +1214,38 @@ layout();
   const STAR = FALL.star;
   const ORDER = [3, 2, 1, 0]; // de abajo hacia arriba: lechuga, carne con cheddar, tocineta, pan
   const SHORT = ['Pan', 'Tocineta', 'Carne', 'Lechuga', 'Pan base'];
-  // cada nivel: pedidos a entregar, velocidad, margen para que no se caiga, margen "perfecta", segundos por pedido y lo nuevo
+  // cada nivel es una sola hamburguesa y trae un truco. sp velocidad, tol margen para que no se caiga, pf margen "perfecta", t segundos
+  // trucos: irr cambia de velocidad · mov la hamburguesa se mueve · cie el ingrediente se esconde a ratos · rev se devuelve sin avisar
   const LV = [
-    { goal: 2, sp: 1.8, tol: .30, pf: .065, t: 16, irr: 0, mov: 0, txt: 'Calienta motores' },
-    { goal: 2, sp: 2.5, tol: .26, pf: .058, t: 14, irr: 0, mov: 0, txt: 'Más rápido' },
-    { goal: 3, sp: 2.9, tol: .23, pf: .052, t: 13, irr: 1, mov: 0, txt: 'Ritmo loco: el ingrediente cambia de velocidad' },
-    { goal: 3, sp: 3.1, tol: .21, pf: .048, t: 13, irr: 0, mov: 1, txt: 'La hamburguesa se mueve' },
-    { goal: 3, sp: 3.5, tol: .19, pf: .044, t: 12, irr: 1, mov: 1, txt: 'Todo junto' }
+    { sp: 2.3, tol: .30, pf: .07, t: 13, txt: '¡A armar!', d: 'Toca para soltar' },
+    { sp: 2.5, tol: .28, pf: .066, t: 13, irr: 1, txt: 'Ritmo loco', d: 'Acelera y frena' },
+    { sp: 2.5, tol: .27, pf: .064, t: 13, mov: 1, txt: 'Mesa inquieta', d: 'La hamburguesa se mueve' },
+    { sp: 2.6, tol: .26, pf: .062, t: 13, cie: 1, txt: 'Ahora lo ves…', d: 'El ingrediente se esconde' },
+    { sp: 2.8, tol: .25, pf: .06, t: 12, rev: 1, txt: 'Media vuelta', d: 'Se devuelve sin avisar' }
   ];
-  const lvOf = n => n <= LV.length ? LV[n - 1] : { ...LV[LV.length - 1], sp: 3.5 + (n - LV.length) * .3, tol: Math.max(.13, .19 - (n - LV.length) * .015), t: Math.max(8, 12 - (n - LV.length)), txt: 'Modo chef' };
+  const CHEF = [{ irr: 1, mov: 1, d: 'Acelera y la hamburguesa se mueve' }, { cie: 1, rev: 1, d: 'Se esconde y se devuelve' }, { rev: 1, mov: 1, d: 'Se devuelve y la hamburguesa se mueve' }, { irr: 1, cie: 1, d: 'Acelera y se esconde' }, { irr: 1, mov: 1, cie: 1, d: 'Todo al tiempo' }];
+  const lvOf = n => { if (n <= LV.length) return LV[n - 1]; const k = n - LV.length; return { ...CHEF[(k - 1) % CHEF.length], sp: Math.min(4.6, 2.7 + k * .17), tol: Math.max(.14, .25 - k * .011), pf: Math.max(.04, .06 - k * .002), t: Math.max(7, 12 - k * .5), txt: 'Modo chef' }; };
   const sec = mkGame('juego', 'Minijuego Arma la 180', `<div class="gwrap"><div class="gtx"><span class="k">Minijuego</span><h2>Arma la <em>180</em></h2>
-    <ol class="how"><li><b>1</b>El ingrediente pasa de lado a lado.</li><li><b>2</b>Toca la pantalla para soltarlo.</li><li><b>3</b>Entrega los pedidos y pasa de nivel.</li></ol></div>
+    <ol class="how"><li><b>1</b>El ingrediente pasa de lado a lado.</li><li><b>2</b>Toca la pantalla para soltarlo.</li><li><b>3</b>Una hamburguesa por nivel, cada una con su truco.</li></ol></div>
     <div class="gz" id="gz"><div class="hud"><span>Puntos<b id="gsc">0</b></span><span class="lv" id="glv" aria-label="Nivel y vidas"></span><span>Récord<b id="grc">0</b></span></div>
       <div class="tick" id="gtk"></div><div class="otm"><i id="gotm"></i></div>
       <div class="mv" id="gmv"></div>
       <div class="tray" id="gtr"><div class="bz" id="gbz"></div></div>
-      <div class="gov" id="gov"></div></div></div>`, 3);
+      <div class="trk" id="gtx" aria-live="polite"></div><div class="gov" id="gov"></div></div></div>`, 3);
   const gz = sec.querySelector('#gz'), tr = sec.querySelector('#gtr'), bz = sec.querySelector('#gbz'), gov = sec.querySelector('#gov'), tk = sec.querySelector('#gtk'), mv = sec.querySelector('#gmv');
-  const elSc = sec.querySelector('#gsc'), elLv = sec.querySelector('#glv'), elRc = sec.querySelector('#grc'), elOt = sec.querySelector('#gotm');
+  const elSc = sec.querySelector('#gsc'), elLv = sec.querySelector('#glv'), elRc = sec.querySelector('#grc'), elOt = sec.querySelector('#gotm'), elTx = sec.querySelector('#gtx');
   let W = 0, H = 0, U = 0, run = false, paused = false, score = 0, lives = 3, step = 0, lastDx = 0, state = 'idle', ph = 0, cx = 0, py = 0, vy = 0, pw = 0, ghost = null;
-  let level = 1, done = 0, oT = 0, oMax = 16, trX = 0, tph = 0;
-  let record = 0; try { record = +(localStorage.getItem('180-record4') || 0); } catch (e) { }
+  let level = 1, oT = 0, oMax = 13, trX = 0, tph = 0, lvT = 0, ct = 0, rvT = 0;
+  let record = 0; try { record = +(localStorage.getItem('180-record5') || 0); } catch (e) { }
   elRc.textContent = record;
   const L1 = () => lvOf(level);
-  const img = i => `<img src="img/hb2/${ING[i].f}.webp" alt="" draggable="false">`;
+  const img = i => `<img src="img/${i > 2 ? 'hb3' : 'hb2'}/${ING[i].f}.webp" alt="" draggable="false">`;
   const need = () => ORDER[step];
   const layerEl = (i, dx, cls = '') => { const [x0, y0, w] = ING[i].b, e = document.createElement('div'); e.className = 'gl ' + cls; e.style.cssText = `left:${x0 * 100}%;top:${(y0 / HR * 100).toFixed(2)}%;width:${w * 100}%;z-index:${ZI[i]};transform:translateX(${dx}px)`; e.innerHTML = img(i); return e; };
   const size = () => { W = gz.clientWidth; H = gz.clientHeight; U = Math.min(W * .56, (H - 200) / (HR * 1.05), 280); tr.style.width = U + 'px'; tr.style.height = U * HR + 'px'; placeTray(); };
   const placeTray = () => { tr.style.transform = `translateX(${((W - U) / 2 + trX).toFixed(1)}px)`; };
   const trayTop = () => H - 14 - U * HR;
-  const hud = () => { elLv.innerHTML = `<em>Nivel ${level} · ${done}/${L1().goal}</em>` + Array.from({ length: 3 }, (_, k) => `<i class="${k < lives ? 'on' : ''}"></i>`).join(''); };
+  const hud = () => { elLv.innerHTML = `<em>Nivel ${level}</em>` + Array.from({ length: 3 }, (_, k) => `<i class="${k < lives ? 'on' : ''}"></i>`).join(''); };
   const layerCx = i => (W - U) / 2 + trX + (ING[i].b[0] + ING[i].b[2] / 2) * U;
   function ticket(anim) {
     tk.innerHTML = ORDER.map((i, k) => `<span class="${k < step ? 'ok' : k === step ? 'nx' : ''}">${img(i)}${SHORT[i]}</span>`).join('');
@@ -1210,7 +1268,7 @@ layout();
   function nextPiece() {
     const i = need(); pw = ING[i].b[2] * U;
     mv.innerHTML = img(i); mv.style.width = pw + 'px'; mv.style.opacity = 1;
-    py = 128; ph = Math.random() < .5 ? 0 : Math.PI; state = 'swing';
+    py = 128; ph = Math.random() < .5 ? 0 : Math.PI; ct = 0; rvT = R(.7, 1.3); state = 'swing';
   }
   function newOrder() { oMax = L1().t; oT = oMax; }
   function resetTray() { bz.innerHTML = ''; step = 0; lastDx = 0; bz.appendChild(layerEl(4, 0)); ticket(); }
@@ -1224,7 +1282,7 @@ layout();
     if (Math.abs(err) > U * lv.tol) { // se cae
       state = 'miss';
       const over = loseLife('Se cayó', cx, py);
-      g.to(mv, { x: `+=${err > 0 ? 90 : -90}`, y: `+=${H * .4}`, rotate: err > 0 ? 70 : -70, opacity: 0, duration: .7, ease: 'power2.in', onComplete: () => { g.set(mv, { clearProps: 'transform,rotate' }); if (over) end(); else nextPiece(); } });
+      g.to(mv, { x: `+=${err > 0 ? 90 : -90}`, y: `+=${H * .4}`, rotate: err > 0 ? 70 : -70, opacity: 0, duration: .42, ease: 'power2.in', onComplete: () => { g.set(mv, { clearProps: 'transform,rotate' }); if (over) end(); else nextPiece(); } });
       return;
     }
     const perfect = Math.abs(err) < U * lv.pf, dx = perfect ? lastDx : lastDx + err;
@@ -1236,33 +1294,32 @@ layout();
     if (perfect) burst(layerCx(i) + dx, trayTop() + ING[i].b[1] * U);
     if (navigator.vibrate) navigator.vibrate(perfect ? 20 : 8);
     if (step === ORDER.length) {
-      const bonus = 5 * level + Math.round(oT); score += bonus; done++; state = 'done';
+      const bonus = 5 * level + Math.round(oT); score += bonus; state = 'done';
       if (ghost) { ghost.remove(); ghost = null; }
       tk.innerHTML = `<span class="nx done">¡Pedido listo! +${bonus}</span>`;
-      burst(W / 2, trayTop());
-      const cleared = done >= L1().goal;
-      g.to(bz.children, { x: `+=${W}`, rotate: 12, duration: .6, ease: 'back.in(1.3)', delay: .6, onComplete: () => {
-        resetTray(); hud();
-        if (cleared) levelUp(); else { if (!rm) g.from(bz.children, { y: 24, opacity: 0, duration: .35 }); newOrder(); nextPiece(); }
-      } });
+      burst(W / 2, trayTop(), 14);
+      g.to(bz.children, { x: `+=${W}`, rotate: 12, duration: .38, ease: 'back.in(1.3)', delay: .22, onComplete: levelUp });
     } else { ticket(true); nextPiece(); }
     elSc.textContent = score; hud();
     g.fromTo(elSc, { scale: 1.5 }, { scale: 1, duration: .4, ease: 'back.out(3)' });
   }
-  // nivel superado: pausa corta, premio y lo que viene
+  // el siguiente nivel arranca solo: se anuncia el truco un instante y a jugar
+  function anuncia(seg) {
+    const lv = L1(); state = 'lvl'; lvT = seg; mv.style.opacity = 0;
+    elTx.innerHTML = `<small>Nivel ${level}</small><b>${lv.txt}</b><span>${lv.d}</span>`;
+    if (rm) elTx.style.opacity = 1; else g.fromTo(elTx, { opacity: 0, scale: .7, y: 14 }, { opacity: 1, scale: 1, y: 0, duration: .32, ease: 'back.out(2.2)', overwrite: true });
+  }
   function levelUp() {
-    state = 'lvl'; mv.style.opacity = 0;
-    const gift = lives < 3; if (gift) lives++;
-    level++; done = 0; trX = 0; placeTray(); hud();
-    const nx = L1();
-    gov.hidden = false;
-    gov.innerHTML = `<small class="new">¡Nivel ${level - 1} superado!</small><b>Nivel ${level}</b><small>${nx.txt}. Entrega ${nx.goal} pedidos.${gift ? ' Recuperaste una vida.' : ''}</small><button class="btn" type="button" data-a="next"><i>▶</i>Siguiente nivel</button>`;
-    if (!rm) { g.from(gov.children, { y: 20, opacity: 0, duration: .5, stagger: .07, ease: 'expo.out' }); burst(W / 2, H * .35, 16); }
+    level++; const gift = lives < 3 && level % 3 === 0; if (gift) lives++;
+    trX = 0; placeTray(); resetTray(); if (!rm) g.from(bz.children, { y: 24, opacity: 0, duration: .3 });
+    newOrder(); elOt.style.transform = 'scaleX(1)'; elOt.classList.remove('lo'); hud(); anuncia(1.05);
+    if (gift) pop('+1 vida', W / 2, H * .62);
   }
   function drop() { if (run && !paused && state === 'swing') { state = 'fall'; vy = 0; } }
   function frame(dt) {
     if (!run || paused) return;
     const lv = L1();
+    if (state === 'lvl') { lvT -= dt; if (lvT <= 0) { if (rm) elTx.style.opacity = 0; else g.to(elTx, { opacity: 0, y: -16, duration: .22, overwrite: true }); nextPiece(); } return; }
     if (lv.mov && (state === 'swing' || state === 'fall')) { tph += dt * .9; trX = Math.sin(tph) * (W - U) * .28; placeTray(); }
     if (state === 'swing' || state === 'fall') { // el pedido tiene tiempo: si se acaba, se pierde una vida
       oT -= dt; elOt.style.transform = `scaleX(${Math.max(0, oT / oMax).toFixed(3)})`; elOt.classList.toggle('lo', oT < oMax * .3);
@@ -1271,20 +1328,22 @@ layout();
         resetTray(); newOrder(); nextPiece(); return;
       }
     }
+    if (state === 'swing' && lv.rev && (rvT -= dt) <= 0 && Math.abs(Math.sin(ph)) < .8) { rvT = R(.8, 1.6); ph = Math.PI - ph; } // mismo lugar, sentido contrario
+    if (state === 'swing' || state === 'fall') { ct += dt; mv.style.opacity = lv.cie && state === 'swing' ? Math.max(.05, Math.min(1, .75 + Math.cos(ct * 3.6) * 1.1)).toFixed(2) : 1; }
     if (state === 'swing') { ph += dt * (lv.sp + step * .1); const w = lv.irr ? Math.sin(ph + .75 * Math.sin(ph * 1.7)) : Math.sin(ph); cx = W / 2 + ((W - pw) / 2 - 10) * w; }
-    else if (state === 'fall') { vy += 2400 * (H / 560) * dt; py += vy * dt; const ty = trayTop() + ING[need()].b[1] * U; if (py >= ty) { py = ty; land(); } }
+    else if (state === 'fall') { vy += 4200 * (H / 560) * dt; py += vy * dt; const ty = trayTop() + ING[need()].b[1] * U; if (py >= ty) { py = ty; land(); } }
     if (state === 'swing' || state === 'fall') mv.style.transform = `translate(${(cx - pw / 2).toFixed(1)}px,${py.toFixed(1)}px)`;
   }
   function showStart() {
     gov.hidden = false; mv.style.opacity = 0;
     gov.innerHTML = `<small class="new">Pedido nuevo</small><b>Una 180, por favor</b>
       <div class="steps">${ORDER.map((i, k) => `<span>${img(i)}<i>${k + 1}</i>${SHORT[i]}</span>`).join('')}</div>
-      <small>Toca para soltar cada ingrediente encima del anterior. Entrega los pedidos de cada nivel antes de que se enfríen. Son 5 niveles y cada uno trae algo nuevo.</small>
+      <small>Toca para soltar cada ingrediente encima del anterior. Una hamburguesa por nivel y un truco nuevo en cada uno.</small>
       <button class="btn" type="button" data-a="play"><i>▶</i>Empezar</button>`;
   }
   function end() {
-    run = false; state = 'idle'; gz.classList.remove('on'); mv.style.opacity = 0;
-    const nuevo = score > record; if (nuevo) { record = score; try { localStorage.setItem('180-record4', record); } catch (e) { } elRc.textContent = record; }
+    run = false; elTx.style.opacity = 0; state = 'idle'; gz.classList.remove('on'); mv.style.opacity = 0;
+    const nuevo = score > record; if (nuevo) { record = score; try { localStorage.setItem('180-record5', record); } catch (e) { } elRc.textContent = record; }
     gov.hidden = false;
     gov.innerHTML = `<small>Fin del turno · llegaste al nivel ${level}</small><b>${score} puntos</b>${nuevo ? '<span class="new">✦ Nuevo récord ✦</span>' : '<small>¿Llegas más lejos?</small>'}
       <div class="row"><button class="btn" type="button" data-a="play"><i>↻</i>Otra vez</button><button class="btn" type="button" data-a="ver"><i>↗</i>Pedir la de verdad</button></div>`;
@@ -1292,22 +1351,21 @@ layout();
     if (nuevo) burst(W / 2, H * .3, 16);
   }
   function start() {
-    size(); score = 0; lives = 3; level = 1; done = 0; trX = 0; resetTray(); newOrder(); hud();
+    size(); score = 0; lives = 3; level = 1; trX = 0; tph = 0; resetTray(); newOrder(); hud();
     elSc.textContent = 0;
-    gov.hidden = true; gz.classList.add('on'); paused = false; run = true; nextPiece();
+    gov.hidden = true; gz.classList.add('on'); paused = false; run = true; anuncia(.8);
   }
   gov.addEventListener('click', e => {
     e.stopPropagation();
     const b = e.target.closest('[data-a]'); if (!b) return;
     if (b.dataset.a === 'play') start();
-    if (b.dataset.a === 'next') { gov.hidden = true; gz.classList.add('on'); newOrder(); nextPiece(); }
     if (b.dataset.a === 'resume') { gov.hidden = true; paused = false; gz.classList.add('on'); }
     if (b.dataset.a === 'ver') openSheet(HB, P.filter(p => p.top), tr);
   });
   gz.addEventListener('pointerdown', e => { if (e.target.closest('.gov')) return; drop(); });
   addEventListener('keydown', e => { if (run && (e.key === ' ' || e.key === 'Enter') && Math.abs(sec.getBoundingClientRect().top) < innerHeight * .5 && gov.hidden) { e.preventDefault(); drop(); } });
   new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting && run && !paused && state !== 'lvl') { paused = true; gz.classList.remove('on'); gov.hidden = false; gov.innerHTML = `<b>Pausa</b><small>Nivel ${level} · ${score} puntos.</small><button class="btn" type="button" data-a="resume"><i>▶</i>Seguir</button>`; }
+    if (!e.isIntersecting && run && !paused) { paused = true; gz.classList.remove('on'); gov.hidden = false; gov.innerHTML = `<b>Pausa</b><small>Nivel ${level} · ${score} puntos.</small><button class="btn" type="button" data-a="resume"><i>▶</i>Seguir</button>`; }
   }), { threshold: .35 }).observe(gz);
   addEventListener('resize', () => { if (!run) { size(); resetTray(); } });
   size(); resetTray(); hud(); showStart();
@@ -1353,11 +1411,13 @@ layout();
 /* ---------- juego 2: Match de antojos (desliza y te armamos el combo) ---------- */
 {
   const N = 8;
+  // carta del match: rojos vivos arriba que bajan a vino; cambia un poco según lo que se vende
+  const ROJOS = { favoritos: ['#c22a35', '#470d16'], picar: ['#d5372b', '#520f10'], sanduches: ['#b3242c', '#3d0d12'], platos: ['#a51d33', '#380b17'], cafe: ['#8c2a2c', '#2f0f11'], bebidas: ['#d12c55', '#4b0c24'], postres: ['#df4a6c', '#591029'] };
   const catN = id => (C.cats.find(c => c.id === id) || {}).n || '';
   const sec = mkGame('quiz', 'Minijuego Match de antojos', `<span class="k">Minijuego</span><h2>Match de <em>antojos</em></h2>
     <p class="msub">Desliza a la derecha lo que se te antoja y a la izquierda lo que no. Al final te armamos tu combo.</p>
-    <div class="mt" id="mt"><div class="deck" id="deck"></div>
-      <div class="mbt"><button class="mno" type="button" aria-label="No se me antoja">✕</button><span class="mc" id="mc"></span><button class="msi" type="button" aria-label="Se me antoja">♥</button></div>
+    <div class="mt" id="mt"><div class="mpr" id="mc" role="img"></div><div class="deck" id="deck"></div>
+      <div class="mbt"><button class="mch mre" type="button" aria-label="Volver al anterior"><svg viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 0 1 0 10H9M5 9l4-4M5 9l4 4"/></svg></button><button class="mno" type="button" aria-label="No se me antoja"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="msi" type="button" aria-label="Se me antoja"><svg viewBox="0 0 24 24"><path d="M12 20.500S3.500 15.500 3.500 9.300A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 8.500 2.600c0 6.200-8.500 11.200-8.500 11.200z"/></svg></button><button class="mch min" type="button" aria-label="Ver de cerca"><svg viewBox="0 0 24 24"><path d="M12 11v6M12 7.200v.1"/><circle cx="12" cy="12" r="9"/></svg></button></div>
       <div class="mres" id="mres" hidden></div></div>`, 6);
   const deck = sec.querySelector('#deck'), mc = sec.querySelector('#mc'), mres = sec.querySelector('#mres'), mbt = sec.querySelector('.mbt');
   let cards = [], els = [], liked = [], i = 0, busy = false;
@@ -1373,15 +1433,23 @@ layout();
       el.style.zIndex = N - k; el.style.visibility = o > 2 ? 'hidden' : '';
       g.to(el, { x: 0, y: o * 12, scale: 1 - o * .05, rotate: o ? (k % 2 ? 2 : -2) : 0, opacity: o > 2 ? 0 : 1, duration: rm ? 0 : .35, ease: 'power2.out' });
     });
-    mc.textContent = `${Math.min(i + 1, N)} / ${N}`;
+    mc.setAttribute('aria-label', `Plato ${Math.min(i + 1, N)} de ${N}`); mc.innerHTML = cards.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join(''); sec.querySelector('.mre').disabled = !i;
   }
   function deal() {
     liked = []; i = 0; busy = false; cards = pick();
-    mres.hidden = true; deck.hidden = false; mbt.hidden = false;
-    deck.innerHTML = cards.map(p => { const t = T[p.cat] || T.favoritos; return `<article class="mcard" style="--cbg:${t.bg};--cacc:${t.acc};--cfg:${t.fg}"><span class="mk2">${esc(catN(p.cat))}</span><div class="th">${C.visual(p, { labels: false, lite: true })}</div><b>${esc(p.n)}</b><span class="mp">${priceHTML(p)}</span><i class="stp si">Se me antoja</i><i class="stp no">Paso</i></article>`; }).join('');
+    mres.hidden = true; mc.hidden = false; deck.hidden = false; mbt.hidden = false;
+    deck.innerHTML = cards.map(p => { const [a, b] = ROJOS[p.cat] || ROJOS.sanduches; return `<article class="mcard" style="--ra:${a};--rb:${b}"><div class="th">${C.visual(p, { labels: false, lite: true })}</div><div class="mi"><span class="mk2">${esc(catN(p.cat))}</span><div class="mln"><b>${esc(p.n)}</b><span class="mp">${priceHTML(p)}</span></div><p>${esc(p.d || '')}</p></div><i class="stp si">Se me antoja</i><i class="stp no">Paso</i></article>`; }).join('');
     els = [...deck.children];
     stackUp();
     if (!rm) g.from(els.slice(0, 3), { y: 80, opacity: 0, rotate: 8, duration: .7, stagger: .08, ease: 'back.out(1.4)' });
+  }
+  function lluvia() { // corazones que suben desde el botón
+    const m = sec.querySelector('#mt'), a = m.getBoundingClientRect(), r = sec.querySelector('.msi').getBoundingClientRect(), x = r.left - a.left + r.width / 2, y = r.top - a.top;
+    for (let k = 0; k < 7; k++) { const e = document.createElement('i'); e.className = 'cor'; e.textContent = '♥\uFE0E'; m.appendChild(e); g.fromTo(e, { x: x - 9, y, scale: .4 + Math.random() * .5, opacity: 1 }, { x: x - 9 + (Math.random() - .5) * 150, y: y - 110 - Math.random() * 170, rotate: (Math.random() - .5) * 70, scale: .8 + Math.random() * .9, opacity: 0, duration: .8 + Math.random() * .5, ease: 'power2.out', onComplete: () => e.remove() }); }
+  }
+  function vuelve() { // deshacer
+    if (busy || !i) return; i--; const p = cards[i], k = liked.lastIndexOf(p); if (k > -1) liked.splice(k, 1);
+    const el = els[i]; el.style.visibility = ''; el.querySelectorAll('.stp').forEach(s => { g.killTweensOf(s); s.style.opacity = 0; }); el.style.setProperty('--si', 0); el.style.setProperty('--no', 0); stackUp();
   }
   function decide(yes) {
     if (busy || i >= N) return; busy = true;
@@ -1390,7 +1458,7 @@ layout();
     if (navigator.vibrate) navigator.vibrate(yes ? 15 : 6);
     g.to(el.querySelector(yes ? '.si' : '.no'), { opacity: 1, duration: .1 });
     g.to(el, { x: (yes ? 1 : -1) * innerWidth * .9, y: '+=40', rotate: yes ? 24 : -24, opacity: 0, duration: rm ? 0 : .45, ease: 'power2.in', onComplete: () => { el.style.visibility = 'hidden'; i++; busy = false; if (i >= N) result(); else stackUp(); } });
-    if (yes && !rm) { const h = sec.querySelector('.msi'); g.fromTo(h, { scale: 1.35 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); }
+    if (!rm) { const h = sec.querySelector(yes ? '.msi' : '.mno'); g.fromTo(h, { scale: 1.3 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); if (yes) lluvia(); }
   }
   // arrastrar la carta de arriba
   let sx = 0, dx = 0, drag = false;
@@ -1399,21 +1467,23 @@ layout();
     if (!drag) return; dx = e.clientX - sx; const el = els[i];
     g.set(el, { x: dx, rotate: dx * .06 });
     el.querySelector('.si').style.opacity = Math.max(0, Math.min(1, dx / 90));
-    el.querySelector('.no').style.opacity = Math.max(0, Math.min(1, -dx / 90));
+    el.querySelector('.no').style.opacity = Math.max(0, Math.min(1, -dx / 90)); el.style.setProperty('--si', Math.max(0, Math.min(1, dx / 160)).toFixed(2)); el.style.setProperty('--no', Math.max(0, Math.min(1, -dx / 160)).toFixed(2));
   });
   const up = () => {
     if (!drag) return; drag = false; const el = els[i];
     if (Math.abs(dx) > 80) { decide(dx > 0); return; }
-    el.querySelector('.si').style.opacity = 0; el.querySelector('.no').style.opacity = 0;
+    el.querySelector('.si').style.opacity = 0; el.querySelector('.no').style.opacity = 0; el.style.setProperty('--si', 0); el.style.setProperty('--no', 0);
     if (Math.abs(dx) < 6) { openSheet(cards[i], cards, el.querySelector('.th > *')); return; } // un toque: verlo de cerca
     stackUp();
   };
   deck.addEventListener('pointerup', up); deck.addEventListener('pointercancel', up);
   sec.querySelector('.msi').addEventListener('click', () => decide(true));
   sec.querySelector('.mno').addEventListener('click', () => decide(false));
+  sec.querySelector('.mre').addEventListener('click', vuelve);
+  sec.querySelector('.min').addEventListener('click', () => { if (!busy && i < N) openSheet(cards[i], cards, els[i].querySelector('.th > *')); });
   // resultado: tu tipo de antojo y un combo listo
   function result() {
-    deck.hidden = true; mbt.hidden = true;
+    deck.hidden = true; mbt.hidden = true; mc.hidden = true;
     const has = c => liked.filter(p => p.cat === c);
     const salado = liked.filter(p => ['picar', 'sanduches', 'platos'].includes(p.cat)).length;
     const perfil = !liked.length ? ['Difícil de convencer', 'Ninguno te convenció, así que te armamos el combo favorito de la casa.']
@@ -1446,7 +1516,7 @@ layout();
 /* ---------- menú Carta ---------- */
 const fab = document.getElementById('fab'), nav = document.getElementById('nav'), q = document.getElementById('q'), grid = document.getElementById('grid'), res = document.getElementById('res');
 const minP = s => Math.min(...s.its.map(p => p.promo ? p.promo.p : p.p));
-grid.innerHTML = SEL.map(s => `<a class="cr" href="#${s.c.id}" data-go="${s.c.id}" style="--c:${s.th.bg}"><span class="th">${thumb(s.its[0])}</span><span><b>${esc(s.c.n)}</b><small>${s.n} platos · desde ${C.fmt(minP(s))}</small></span><span class="ar">›</span></a>`).join('') +
+grid.innerHTML = SEL.map(s => `<a class="cr" href="#${s.c.id}" data-go="${s.c.id}" style="--c:${s.th.bg}"><span class="th">${thumb(s.its[0])}</span><span><b>${esc(s.c.n)}</b><small>${s.n} platos · desde <span class="px">${C.fmt(minP(s))}</span></small></span><span class="ar">›</span></a>`).join('') +
   `<p class="gh2">Para venir</p><a class="cr" href="reservas/" style="--c:#3a2d1e"><span class="th"><img class="foto" src="reservas/img/mini_arco.webp" alt=""></span><span><b>Reservar mesa</b><small>Mira el lugar en 3D y decora tu celebración</small></span><span class="ar">›</span></a>` +
   `<p class="gh2">Para jugar</p>` +
   `<a class="cr" href="#juego" data-go="juego" style="--c:#3a2d1e"><span class="th"><img class="foto" src="${HB.foto}" alt=""></span><span><b>Arma la 180</b><small>5 niveles: toca para soltar</small></span><span class="ar">›</span></a>` +
@@ -1605,7 +1675,10 @@ function sepSheet(on) {
   if (lyh) {
     const w = lyh.offsetWidth, ings = [...lyh.querySelectorAll('.ing')];
     g.to(ings, { y: i => on ? (ING[i].e - (EXH - HR) / 2 - ING[i].b[1]) * w : 0, duration: rm ? 0 : .9, ease: on ? 'expo.out' : 'power3.inOut', stagger: on ? .04 : -.03, overwrite: true });
+    g.to(lyh.querySelector('.lreal'), { opacity: on ? 0 : 1, duration: rm ? 0 : .14, delay: on || rm ? 0 : .82, overwrite: true }); g.to(ings, { opacity: on ? 1 : 0, duration: rm ? 0 : .01, delay: on || rm ? 0 : .96 });
     g.to(lyh.querySelectorAll('.hlb'), { opacity: on ? 1 : 0, duration: on ? .4 : .15, delay: on && !rm ? .45 : 0, stagger: .05, overwrite: true });
+    // cerrada se ve grande; separada necesita el alto para las capas
+    g.to(lyh, { scale: on ? 1 : Math.max(1, Math.min(shStage.clientWidth * .8 / w, shStage.clientHeight * .88 / (w * HR))), duration: rm ? 0 : on ? .5 : .8, ease: 'power3.inOut', overwrite: 'auto' });
   } else C.explode(shDish.querySelector('svg.dish'), on);
 }
 const chipsOf = p => {
@@ -1618,10 +1691,10 @@ function fillSheet(p, dir) {
   const th = T[p.cat] || T.favoritos, pr = pairOf(p);
   sh.style.setProperty('--sbg', th.bg); sh.style.setProperty('--sacc', th.acc);
   doodles(sh.querySelector('.dood'), th.dood, 8);
-  sh.classList.remove('big');
+  sh.classList.remove('big'); zoomFuera(1);
   sh.querySelector('.sh-k').textContent = (CATS.find(c => c.id === p.cat) || {}).n || '';
   const isHB = p.id === HB.id;
-  shDish.innerHTML = isHB ? `<div class="lyh" style="aspect-ratio:1/${HR}">${ING.map((l, i) => `<div class="ing" style="left:${l.b[0] * 100}%;top:${(l.b[1] / HR * 100).toFixed(2)}%;width:${l.b[2] * 100}%;z-index:${ZI[i]}"><img src="img/hb2/${l.f}.webp" alt=""><span class="hlb ${i % 2 ? 'l' : 'r'}"><b>${l.n}</b><small>${l.k} KCAL</small></span></div>`).join('')}</div>` : C.visual(p, { eager: true });
+  shDish.innerHTML = isHB ? `<div class="lyh" style="aspect-ratio:1/${HR}">${ING.map((l, i) => `<div class="ing" style="left:${l.b[0] * 100}%;top:${(l.b[1] / HR * 100).toFixed(2)}%;width:${l.b[2] * 100}%;z-index:${ZI[i]}"><img src="img/hb3/${l.f}.webp" alt=""><span class="hlb ${i % 2 ? 'l' : 'r'}"><b>${l.n}</b><small>${l.k} KCAL</small></span></div>`).join('')}<img class="lreal" src="img/platos/hamburguesa-real.webp" alt=""></div>` : C.visual(p, { eager: true });
   if (isHB) shDish.querySelector('.lyh').style.width = Math.min(shStage.clientWidth * .6, shStage.clientHeight / EXH * .92, 420) + 'px';
   const can = isHB || (!!shDish.querySelector('svg.dish') && !!p.L);
   shIn.hidden = !can; shOpen = false; setIn(false);
@@ -1647,7 +1720,7 @@ function openSheet(p, list, fromEl) {
   shList = list && list.includes(p) ? list : [p]; shI = Math.max(0, shList.indexOf(p));
   sh.hidden = false; root.classList.add('lock');
   sh.querySelector('.sh-prev').hidden = sh.querySelector('.sh-next').hidden = shList.length < 2;
-  fillSheet(p, 0);
+  fillSheet(p, 0); zAviso();
   sh.querySelector('.sh-x').focus({ preventScroll: true });
   if (rm) return;
   const r = fromEl ? fromEl.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
@@ -1655,7 +1728,7 @@ function openSheet(p, list, fromEl) {
   g.fromTo(sh, { clipPath: `circle(0px at ${cx}px ${cy}px)` }, { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${cx}px ${cy}px)`, duration: .75, ease: 'power3.inOut', clearProps: 'clipPath' });
 }
 function closeSheet() {
-  clearTimeout(shT);
+  clearTimeout(shT); clearTimeout(zTt); clearTimeout(hiT); zp.clear();
   const done = () => { sh.hidden = true; root.classList.remove('lock'); if (lastFocus) lastFocus.focus({ preventScroll: true }); };
   if (rm) return done();
   g.to(sh, { opacity: 0, duration: .25, onComplete: () => { g.set(sh, { clearProps: 'opacity' }); done(); } });
@@ -1666,12 +1739,34 @@ sh.querySelector('.sh-prev').addEventListener('click', () => goSheet(-1));
 sh.querySelector('.sh-next').addEventListener('click', () => goSheet(1));
 shIn.addEventListener('click', () => { clearTimeout(shT); sepSheet(!shOpen); });
 sh.querySelector('.sh-pair').addEventListener('click', e => { const id = e.currentTarget.dataset.id; if (!id) return; const p = P.find(x => x.id === id); shList = [p]; shI = 0; sh.querySelector('.sh-prev').hidden = sh.querySelector('.sh-next').hidden = true; fillSheet(p, 1); });
-// tocar el plato: lo muestra en grande; tocar otra vez vuelve
-shStage.addEventListener('click', () => { if (!shIn.hidden) { clearTimeout(shT); sepSheet(!shOpen); } });
+// acercar: lo que está bajo los dedos se queda bajo los dedos
+const shZ = sh.querySelector('.sh-zoom'), shLup = sh.querySelector('.sh-lup'), shHint = sh.querySelector('.sh-hint'), Z = { k: 1, x: 0, y: 0 }, KMAX = 3.6;
+function zPinta() { shZ.style.transform = Z.k > 1.001 ? `translate(${Z.x.toFixed(1)}px,${Z.y.toFixed(1)}px) scale(${Z.k.toFixed(3)})` : ''; const on = Z.k > 1.04; if (on !== sh.classList.contains('zm')) { sh.classList.toggle('zm', on); shLup.setAttribute('aria-pressed', on); shLup.setAttribute('aria-label', on ? 'Alejar' : 'Acercar'); } }
+function zBase() { const r = shZ.getBoundingClientRect(); return { l: r.left - Z.x, t: r.top - Z.y, w: r.width / Z.k, h: r.height / Z.k }; }
+function zLim(b) { // el plato nunca se pierde de la pantalla
+  const mx = innerWidth / 2, my = innerHeight * .46; Z.x = Math.min(mx - b.l, Math.max(mx - b.l - b.w * Z.k, Z.x)); Z.y = Math.min(my - b.t, Math.max(my - b.t - b.h * Z.k, Z.y)); if (Z.k <= 1.001) Z.x = Z.y = 0; }
+function zEn(k, x, y, x1 = x, y1 = y) { const b = zBase(), k2 = Math.max(1, Math.min(KMAX, k)), px = (x - b.l - Z.x) / Z.k, py = (y - b.t - Z.y) / Z.k; Z.k = k2; Z.x = x1 - b.l - px * k2; Z.y = y1 - b.t - py * k2; zLim(b); zPinta(); }
+function zVa(k, x, y) { // con animación
+  const b = zBase(), px = (x - b.l - Z.x) / Z.k, py = (y - b.t - Z.y) / Z.k, de = { ...Z }; Z.k = k; Z.x = k > 1 ? x - b.l - px * k : 0; Z.y = k > 1 ? y - b.t - py * k : 0; if (k > 1) zLim(b); const a = { ...Z }; Object.assign(Z, de); sh.classList.add('zg'); g.killTweensOf(Z); g.to(Z, { ...a, duration: rm ? 0 : .45, ease: 'power3.out', onUpdate: zPinta, onComplete: () => { zPinta(); sh.classList.remove('zg'); } }); if (k > 1) zUsado(); }
+function zoomFuera(ya) { g.killTweensOf(Z); if (ya || Z.k <= 1) { Object.assign(Z, { k: 1, x: 0, y: 0 }); zPinta(); sh.classList.remove('zg'); } else zVa(1, innerWidth / 2, innerHeight / 2); }
+let zSabe = 0, hiT = 0; try { zSabe = +localStorage.getItem('180-zoom') || 0; } catch {} const zUsado = () => { shHint.classList.remove('si'); if (!zSabe) { zSabe = 1; try { localStorage.setItem('180-zoom', 1); } catch {} } };
+const zAviso = () => { clearTimeout(hiT); shHint.classList.remove('si'); if (zSabe) return; shHint.textContent = matchMedia('(pointer:coarse)').matches ? 'Pellizca para ver de cerca' : 'Usa la rueda para ver de cerca'; hiT = setTimeout(() => { shHint.classList.add('si'); hiT = setTimeout(() => shHint.classList.remove('si'), 4200); }, 1700); };
+const zCentro = () => { const r = shStage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+shLup.addEventListener('click', () => Z.k > 1.04 ? zoomFuera() : zVa(2.2, ...zCentro()));
+const zp = new Map(); let zg = null, zTap = 0, zTx = 0, zTy = 0, zTt = 0, zUso = false; // zUso: este gesto fue de acercar o mover, no de cambiar de plato
+const zMed = () => { const [a, b] = [...zp.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
+sh.addEventListener('pointerdown', e => { if (e.target.closest('button') || e.button || !(Z.k > 1.04 || e.target.closest('.sh-stage') || zp.size)) return; if (!zp.size) zUso = Z.k > 1.04; zp.set(e.pointerId, { x: e.clientX, y: e.clientY }); g.killTweensOf(Z); if (zp.size === 2) { zg = zMed(); zUso = true; sh.classList.add('zg'); clearTimeout(zTt); } else if (zp.size === 1) zg = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, uno: 1 }; });
+addEventListener('pointermove', e => { if (!zp.has(e.pointerId)) return; zp.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (zp.size === 2 && zg && !zg.uno) { const m = zMed(); zEn(Z.k * m.d / zg.d, zg.x, zg.y, m.x, m.y); zg = m; zUsado(); } else if (zp.size === 1 && zg?.uno && Z.k > 1.04) { sh.classList.add('zg'); zEn(Z.k, zg.x, zg.y, e.clientX, e.clientY); zg.x = e.clientX; zg.y = e.clientY; } });
+const zFin = e => { if (!zp.delete(e.pointerId)) return; if (zp.size) { const [q] = zp.values(); zg = { x: q.x, y: q.y, x0: -99, y0: -99, uno: 1 }; return; } sh.classList.remove('zg'); const q = zg; zg = null; if (Z.k < 1.12) zoomFuera(1); if (e.type !== 'pointerup' || !q?.uno || Math.hypot(e.clientX - q.x0, e.clientY - q.y0) > 9) return;
+  // un toque separa o junta; dos toques acercan o alejan
+  const t = performance.now(), x = e.clientX, y = e.clientY; if (t - zTap < 300 && Math.hypot(x - zTx, y - zTy) < 32) { zTap = 0; clearTimeout(zTt); return Z.k > 1.04 ? zoomFuera() : zVa(2.4, x, y); } zTap = t; zTx = x; zTy = y; clearTimeout(zTt); if (Z.k <= 1.04 && !shIn.hidden) zTt = setTimeout(() => { if (sh.hidden) return; clearTimeout(shT); sepSheet(!shOpen); }, 300); };
+addEventListener('pointerup', zFin); addEventListener('pointercancel', zFin);
+sh.addEventListener('wheel', e => { if (Z.k <= 1.04 && !e.target.closest('.sh-stage')) return; e.preventDefault(); g.killTweensOf(Z); zEn(Z.k * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * (e.ctrlKey ? .01 : .0022)), e.clientX, e.clientY); if (Z.k > 1.04) zUsado(); }, { passive: false });
+sh.addEventListener('gesturestart', e => e.preventDefault());
 let sx = 0, sy = 0;
-sh.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-sh.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) goSheet(dx < 0 ? 1 : -1); else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.5) closeSheet(); }, { passive: true });
-document.addEventListener('keydown', e => { if (sh.hidden) return; if (e.key === 'Escape') closeSheet(); if (e.key === 'ArrowRight') goSheet(1); if (e.key === 'ArrowLeft') goSheet(-1); });
+sh.addEventListener('touchstart', e => { if (e.touches.length > 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; if (!zp.size) zUso = Z.k > 1.04; }, { passive: true });
+sh.addEventListener('touchend', e => { if (e.touches.length || zUso || Z.k > 1.04) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) goSheet(dx < 0 ? 1 : -1); else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.5) closeSheet(); }, { passive: true });
+document.addEventListener('keydown', e => { if (sh.hidden) return; if (e.key === 'Escape') Z.k > 1.04 ? zoomFuera() : closeSheet(); if (e.key === 'ArrowRight') goSheet(1); if (e.key === 'ArrowLeft') goSheet(-1); });
 
 if (!rm) {
   g.from('.vis .logo.glow,.vis .k,.vis h2,.vsub,.mom,.mst,.gos a', { y: 30, opacity: 0, duration: .7, stagger: .07, scrollTrigger: { trigger: '.vis', start: 'top 70%' } });
