@@ -1,164 +1,208 @@
 import * as THREE from 'three';
 import { MESAS, ALAS, M } from './local.js';
-import { crearVista } from './vista.js';
-import { crearDecor, lugares, ITEMS, PALETAS, OCASIONES } from './decor.js';
+import { crearSalon, enGrupo, huella, LARGO, ANCHO } from './salon.js';
+import { T, ITEMS, PALETAS, OCASIONES } from './decor.js';
 import { CONFIG, ocupadas } from './config.js';
 
-const $ = id => document.getElementById(id), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const est = { paso: 0, dim: 3, noche: true, mesa: 0, puesto: new Map(), paleta: 'rosa', texto: 'Feliz cumpleaños', ocasion: '', personas: 4, item: '', moviendo: '' };
-const mesaDe = n => MESAS.find(m => m.n === n), ISO = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), hora = () => est.noche ? 'noche' : 'dia';
-const W = () => innerWidth, H = () => innerHeight, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const $ = id => document.getElementById(id), rm = matchMedia('(prefers-reduced-motion: reduce)').matches, PI = Math.PI, rad = PI / 180, lim = (v, a, b) => Math.max(a, Math.min(b, v));
+// mesas: las de esta reserva, la primera es la principal · giro: cuartos de vuelta · piezas: { id, i: qué, s: dónde (m p a w t), x, z, y, r }
+const est = { paso: 0, dim: 3, noche: true, mesas: [], x: 0, z: 0, giro: 0, modo: 'fila', piezas: [], sel: 0, tab: 'ocas', paleta: 'rosa', texto: 'Feliz cumpleaños', ocasion: '', personas: 4, zoom: 1 };
+const mesaDe = n => MESAS.find(m => m.n === n), ISO = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), hora = () => est.noche ? 'noche' : 'dia', W = () => innerWidth, H = () => innerHeight, v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+let num = 1;
 
 /* ---------- portada: foto del lugar, de día o de noche ---------- */
 function portada() { const f = `img/${hora()}_fachada${W() < H() ? 'V' : 'H'}.webp`, p = $('port'); if (p.lastChild?.dataset.f === f || (est.noche && p.querySelector('picture') && p.children.length === 1)) return; const i = new Image(); i.dataset.f = f; i.alt = 'Entrada de 180°'; i.style.opacity = p.children.length ? 0 : 1; i.onload = () => { p.append(i); i.offsetWidth; i.style.opacity = 1; setTimeout(() => { while (p.children.length > 1 && p.firstChild !== i) p.firstChild.remove(); }, 950); }; i.src = f; }
 
-/* ---------- maqueta del plano 3D: se gira arrastrando ---------- */
-const GIROS = [-36, -24, -12, 0, 12, 24, 36], FOV = 28, maq = { g: 3, x: 0, y: 0, s: 1, ims: {} };
-const camMaq = g => { const c = new THREE.PerspectiveCamera(FOV, 1, 1, 100), a = (45 + g) * Math.PI / 180, e = 50 * Math.PI / 180, o = v3(7.7, .4, 6); c.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(41).add(o); c.lookAt(o); c.updateMatrixWorld(); return c; };
-const camsM = GIROS.map(camMaq), enMaq = (x, y, z, g = maq.g) => { const p = v3(x, y, z).project(camsM[g]); return [(p.x + 1) / 2, (1 - p.y) / 2]; };
-function cuadroMaq(g) { const k = `${hora()}_maqueta_${GIROS[g] > 0 ? GIROS[g] : GIROS[g] || 0}`; let i = maq.ims[k]; if (!i) { i = maq.ims[k] = new Image(); i.alt = ''; i.src = `img/${k}.webp`; } return i; }
-function pintaMaq() { const i = cuadroMaq(maq.g), l = $('lam'); $('maq').classList.toggle('dia', !est.noche); const pon = () => { if (cuadroMaq(maq.g) !== i) return; l.querySelectorAll('img').forEach(x => x !== i && x.remove()); if (i.parentNode !== l) l.prepend(i); }; i.complete && i.naturalWidth ? pon() : i.decode().then(pon, () => {}); l.querySelectorAll('.mesa').forEach(b => { const m = mesaDe(+b.dataset.n), [x, y] = enMaq(m.x, .8, m.z); b.style.left = x * 100 + '%'; b.style.top = y * 100 + '%'; }); }
-function marcaMesas() { const l = $('lam'), oc = ocup(); l.querySelectorAll('.mesa').forEach(b => b.remove()); MESAS.forEach(m => { const b = document.createElement('button'); b.className = 'mk mesa'; b.dataset.n = m.n; b.textContent = m.n; b.disabled = oc.includes(m.n); b.setAttribute('aria-label', `Mesa ${m.n}, ${b.disabled ? 'ocupada' : 'libre'}`); b.onclick = () => maq.mov || sienta(m.n); l.append(b); }); pintaMaq(); }
-function tallaMaq() { const top = 62, alto = H() - altoPanelC - top, s = Math.min((W() - lat) * 1.2, alto * 1.12, 1000), l = $('lam'); l.style.width = l.style.height = s + 'px'; l.style.left = (W() - lat - s) / 2 + 'px'; l.style.top = top + (alto - s) / 2 + 'px'; $('gira') && ($('gira').style.top = top + alto - 44 + 'px', $('gira').style.left = (W() - lat) / 2 + 'px'); }
-{ let a = null; const m = $('maq'); m.addEventListener('pointerdown', e => { a = { x: e.clientX, g: maq.g }; maq.mov = false; }); addEventListener('pointermove', e => { if (!a) return; const d = e.clientX - a.x; if (Math.abs(d) > 8) { maq.mov = true; $('gira')?.remove(); } const g = Math.max(0, Math.min(GIROS.length - 1, a.g - Math.round(d / 42))); if (g !== maq.g) { maq.g = g; pintaMaq(); } }); addEventListener('pointerup', () => { a = null; setTimeout(() => { maq.mov = false; }, 0); }); addEventListener('pointercancel', () => { a = null; }); }
-const previos = () => { let i = 0; const q = GIROS.map((_, g) => g).sort((a, b) => Math.abs(a - maq.g) - Math.abs(b - maq.g)), sig = () => { if (i < q.length && est.paso === 1) { const im = cuadroMaq(q[i++]); im.complete ? sig() : (im.onload = im.onerror = sig); } }; sig(); };
 
-/* ---------- vista desde la mesa ---------- */
-let vis = null, dec = null, ok3d = true; try { vis = crearVista($('esc')); dec = vis.dec; } catch (e) { console.error(e); ok3d = false; est.dim = 2; }
-const ver = () => vis?.ver(); let entrando = false;
-function cuadro(t) { requestAnimationFrame(cuadro); if (!document.hidden && $('esc').classList.contains('si')) vis.cuadro(t, rm); }
+/* ---------- local en vivo ---------- */
+let S = null, ok3d = true; try { S = crearSalon($('esc'), ubica); } catch (e) { console.error(e); ok3d = false; est.dim = 2; }
+function cuadro(t) { requestAnimationFrame(cuadro); if (!document.hidden && $('esc').classList.contains('si')) S.cuadro(t, rm); }
+let cargando = null; const carga = () => cargando ||= S.luz(est.noche, est.mesas[0] || 5).then(() => S.ren.compileAsync?.(S.scene, S.cam)).catch(e => { cargando = null; throw e; });
+const listo = async () => { if (S.est.listo) return true; const t = setTimeout(() => aviso('Preparando el local…', 1), 500); try { await carga(); clearTimeout(t); aviso(''); return true; } catch (e) { console.error(e); clearTimeout(t); aviso('No cargó el local. Revisa tu internet y vuelve a intentar.'); return false; } };
 
-/* ---------- mirar alrededor y tocar ---------- */
-let arr = null, dedos = new Map(), pz = 0;
+/* ---------- mesas: mover, girar y unir ---------- */
+const alaDe = (x, z) => x < M.KX ? 'f' : z < M.KZ ? 'd' : mesaDe(est.mesas[0])?.ala || 'd', ala = () => alaDe(est.x, est.z), rotDe = (g = est.giro) => ALAS[mesaDe(est.mesas[0]).ala].rot + g * PI / 2, marco = () => ({ x: est.x, z: est.z, r: rotDe() });
+const caja = (x, z, r, h) => { const a = Math.abs(Math.cos(r)) > .5 ? h : [h[1], h[0]]; return [x - a[0], x + a[0], z - a[1], z + a[1]]; }, choca = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
+const sueltas = (grupo = est.mesas) => MESAS.filter(m => !grupo.includes(m.n)).map(m => caja(m.x, m.z, ALAS[m.ala].rot, huella(1)));
+function cabe(x, z, r, n, modo, grupo) { const c = caja(x, z, r, huella(n, modo)); if (c[0] < .2 || c[2] < .2 || c[1] > 14.05 || c[3] > 11.25 || c[1] + c[3] > 23.4) return false; if (choca(c, [-9, M.KX + .12, -9, M.KZ + .12]) || choca(c, [M.KX, 8.85, 4, 6.8]) || choca(c, [8.95, 9.55, 7.75, 8.35])) return false; return !sueltas(grupo).some(o => choca(c, o)); }
+function busca(x, z, r, n, modo, grupo) { for (let d = 0; d < 3.6; d += .12) for (let k = 0; k < (d ? 28 : 1); k++) { const a = k / 28 * 6.283, p = [x + Math.cos(a) * d, z + Math.sin(a) * d]; if (cabe(...p, r, n, modo, grupo)) return p; } return null; }
+function reparto() { const g = est.mesas.length ? marco() : null, pos = enGrupo(est.mesas.length, est.modo), mantel = est.piezas.some(p => p.i === 'mantel'); return MESAS.map(m => { const i = est.mesas.indexOf(m.n); if (i < 0) return { n: m.n, x: m.x, z: m.z, r: ALAS[m.ala].rot, i: 0, de: 1 }; const [a, b] = pos[i], c = Math.cos(g.r), s = Math.sin(g.r); return { n: m.n, x: g.x + a * c + b * s, z: g.z - a * s + b * c, r: g.r, i, de: est.mesas.length, modo: est.modo, mantel }; }); }
+function acomoda(q, ya) { // cambia el acomodo; lo que está en el piso acompaña a las mesas
+  const dx = (q.x ?? est.x) - est.x, dz = (q.z ?? est.z) - est.z; Object.assign(est, q); for (const p of est.piezas) { if (p.s === 'p') { p.x += dx; p.z += dz; enPiso(p); } if (p.s === 'm') enMesa(p); } S?.mesas(reparto(), ya); aplica(); }
+function intenta(q, txt) { const n = { x: est.x, z: est.z, giro: est.giro, modo: est.modo, mesas: est.mesas, ...q }, p = busca(n.x, n.z, rotDe(n.giro), n.mesas.length, n.modo, n.mesas); if (!p) { aviso('Ahí no caben. Mueve la mesa a un lugar más despejado y prueba de nuevo.'); return false; } acomoda({ ...n, x: p[0], z: p[1] }); encuadra(500); aviso(txt); return true; }
+const girar = () => intenta({ giro: (est.giro + 1) % 4 }, est.giro % 2 ? 'Mesa a lo largo del salón' : 'Mesa a lo ancho del salón');
+const libres = () => { const o = ocup(); return MESAS.filter(m => !o.includes(m.n) && !est.mesas.includes(m.n)); };
+function unir(n) { const l = libres().sort((a, b) => Math.hypot(a.x - est.x, a.z - est.z) - Math.hypot(b.x - est.x, b.z - est.z)), m = n ? mesaDe(n) : l[0]; if (!m) return aviso('No quedan más mesas libres a esa hora.'); const g = [...est.mesas, m.n]; intenta({ mesas: g }, `Mesa ${m.n} unida: ${g.length * CONFIG.porMesa} puestos`); }
+const separar = () => intenta({ mesas: est.mesas.slice(0, -1), modo: est.mesas.length > 2 ? est.modo : 'fila' }, 'Mesa separada');
+const enWall = (x, z, a) => a === 'd' ? { u: est.z - z, w: x - M.KX } : { u: x - est.x, w: z - M.KZ }, deWall = (u, w, a) => a === 'd' ? [M.KX + w, est.z - u] : [est.x + u, M.KZ + w];
+function pasaA(n) { // llevarse todo a otra mesa
+  const a0 = ala(), r0 = ALAS[a0].rot, m = mesaDe(n), pz = est.piezas.map(p => p.s === 'p' || p.s === 'w' ? { p, ...enWall(p.x, p.z, a0), dr: p.r - r0 } : null); Object.assign(est, { mesas: [n], x: m.x, z: m.z, giro: 0, modo: 'fila' }); for (const q of pz) if (q) { [q.p.x, q.p.z] = deWall(q.u, q.w, m.ala); q.p.r = ALAS[m.ala].rot + q.dr; q.p.s === 'p' ? enPiso(q.p) : enPared(q.p); } est.piezas.forEach(p => p.s === 'm' && enMesa(p)); }
+
+/* ---------- dónde puede quedar cada cosa ---------- */
+const pide = i => ITEMS[i].en, hayArco = () => est.piezas.find(p => p.i === 'arco');
+function enMesa(p) { const n = est.mesas.length, b = est.modo === 'bloque' && n > 1, a = b ? LARGO / 2 : n * LARGO / 2, c = b ? n * ANCHO / 2 : ANCHO / 2; p.x = lim(p.x, -a + .13, a - .13); p.z = lim(p.z, -c + .12, c - .12); }
+function sobreMesa(x, z, margen = .02) { const g = marco(), c = Math.cos(g.r), s = Math.sin(g.r), dx = x - g.x, dz = z - g.z, lx = dx * c - dz * s, lz = dx * s + dz * c, n = est.mesas.length, b = est.modo === 'bloque' && n > 1; return { x: lx, z: lz, si: Math.abs(lx) < (b ? 1 : n) * LARGO / 2 + margen && Math.abs(lz) < (b ? n : 1) * ANCHO / 2 + margen }; }
+function enPiso(p, iman) { const r = p.i === 'arco' ? .3 : ITEMS[p.i].r; p.x = lim(p.x, .3 + r, 13.95 - r); p.z = lim(p.z, .3 + r, 11.15 - r); 
+  for (const q of [...reparto(), ...reparto()]) { const h = [LARGO / 2 + r * .6, ANCHO / 2 + r * .6], c = caja(q.x, q.z, q.r, h); if (p.x > c[0] && p.x < c[1] && p.z > c[2] && p.z < c[3]) { const d = [p.x - c[0], c[1] - p.x, p.z - c[2], c[3] - p.z], k = d.indexOf(Math.min(...d)); if (k < 2) p.x = c[k]; else p.z = c[k]; } }
+  const bx = M.KX + r + (p.z > 3.7 && p.z < 6.8 ? .45 : .12), bz = M.KZ + r + .12; if (p.x < bx && p.z < bz) { if (bx - p.x < bz - p.z) p.x = bx; else p.z = bz; }
+  if (p.i === 'arco' && iman) { if (p.z < M.KZ - .3 && p.x < bx + .55) { p.x = bx + .1; p.r = PI / 2; } else if (p.x < M.KX - .3 && p.z < bz + .55) { p.z = bz + .1; p.r = 0; } } }
+function enPared(p) { if (p.x > M.KX && p.z < M.KZ) { p.x = M.KX + (p.z > 3.6 ? .42 : .15); p.z = lim(p.z, .8, 5.7); p.r = PI / 2; } else { p.z = M.KZ + .15; p.x = lim(p.x, .8, 7.6); p.r = 0; } p.y = lim(p.y ?? 1.6, .7, 2.35); }
+function sitio(i) { // primer lugar libre y lógico para algo nuevo
+  const e = pide(i), a = ala(), n = est.mesas.length, lejos = (s, x, z) => est.piezas.every(p => p.s !== s || p.i === 'arco' || Math.hypot(p.x - x, p.z - z) > .3);
+  if (e === 't') return { s: 't', x: 0, z: 0, r: 0 }; if (e.includes('a') && hayArco() && !est.piezas.some(p => p.s === 'a' && p.i === i)) return { s: 'a', x: 0, z: 0, r: 0 };
+  if (e.includes('m')) { const L = []; for (let k = 0; k < n; k++) { const [x, z] = enGrupo(n, est.modo)[k]; L.push([x, z], [x + .44, z], [x - .44, z]); } L.sort((q, w) => Math.hypot(...q) - Math.hypot(...w)); const l = L.find(q => lejos('m', ...q)); if (l || !e.includes('p')) return { s: 'm', x: (l || [.2, .1])[0], z: (l || [.2, .1])[1], r: 0 }; }
+  if (e.includes('w')) { const [x, z] = deWall(0, .15, a), p = { i, s: 'w', x, z, y: 1.75, r: 0 }; enPared(p); return p; }
+  const L = i === 'arco' ? [[0, .55]] : [[1.4, .95], [-1.4, .95], [1.7, 1.9], [-1.7, 1.9], [1.7, 2.9], [-1.7, 2.9]], l = L.find(q => lejos('p', ...deWall(...q, a))) || L[0], [x, z] = deWall(...l, a), p = { i, s: 'p', x, z, r: ALAS[a].rot }; enPiso(p, 1); return p;
+}
+function agrega(i) {
+  const ya = ITEMS[i].solo && est.piezas.find(p => p.i === i); if (ya) { if (i === 'mantel') { quita(ya.id); return aviso('Mantel quitado'); } elige(ya.id); return aviso(`${ITEMS[i].n}: ya está puesto. Arrástralo o quítalo.`); } if (est.piezas.length > 17) return aviso('Ya hay bastante. Quita algo para poner más.');
+  let extra = ''; if (i === 'cortina' && !hayArco()) { est.piezas.push({ id: num++, i: 'arco', ...sitio('arco') }); extra = ' Le pusimos el arco para que se sostenga.'; }
+  const p = { id: num++, i, ...sitio(i) }; est.piezas.push(p); est.ocasion = ''; navigator.vibrate?.(12); aplica(); if (i === 'mantel') { S?.mesas(reparto(), 1); return aviso('Mantel puesto'); } elige(p.id); muestra(p);
+  if (i === 'neon') pideTexto(); else aviso((p.s === 'a' ? `${ITEMS[i].n}: ¡quedó!` : 'Arrástralo a donde quieras.') + extra);
+}
+function quita(id) { const p = est.piezas.find(q => q.id === id); est.piezas = est.piezas.filter(q => q.id !== id && !(p.i === 'arco' && q.s === 'a')); est.ocasion = ''; elige(0); aplica(); if (p.i === 'mantel') S?.mesas(reparto(), 1); }
+const punto = p => { const g = marco(), c = Math.cos(g.r), s = Math.sin(g.r); if (p.s === 'm') return v3(g.x + p.x * c + p.z * s, T + .012, g.z - p.x * s + p.z * c); if (p.s === 'a') { const a = hayArco(); return v3(a.x, 1.4, a.z); } return v3(p.x, p.s === 'w' ? p.y : .022, p.z); };
+function elige(id) { est.sel = id; const p = est.piezas.find(q => q.id === id); S?.elegido(p && 'mp'.includes(p.s) ? punto(p) : null, p ? ITEMS[p.i].r * (p.s === 'p' && !['arco', 'atril', 'globos'].includes(p.i) ? 1.7 : 1.05) : 1); if (p) menu([[p.s === 'a' ? '' : 'Girar', () => { p.r += p.s === 'm' ? PI / 6 : PI / 4; if (p.s === 'w') p.r = 0, enPared(p); aplica(); }], [p.i === 'neon' ? 'Cambiar texto' : '', pideTexto], ['Quitar', () => { quita(id); aviso('Quitado'); }]], () => { const q = punto(p); q.y += { arco: 2.3, atril: 1.65, globos: 1.75, neon: .5 }[p.i] ?? (p.s === 'p' ? 1.35 : .42); return q; }); else cierraMenu(); }
+function muestra(p) { const q = S?.pantalla(punto(p)); if (q && (!q.ok || q.x < 30 || q.x > W() - 30 || q.y < 90 || q.y > H() - altoPanel - 20)) encuadra(700); }
+function pideTexto() { const t = prompt('¿Qué dice el letrero? (máximo 24 letras)', est.texto); if (t !== null && t.trim()) { est.texto = t.trim().slice(0, 24); aplica(); } aviso('Arrástralo a la pared o al arco.'); }
+function aplica() { if (est.mesas.length) S?.decora({ piezas: est.piezas, marco: marco(), mesas: enGrupo(est.mesas.length, est.modo), paleta: est.paleta, texto: est.texto }); if (est.sel) { const p = est.piezas.find(q => q.id === est.sel); p && 'mp'.includes(p.s) && S?.elegido(punto(p), ITEMS[p.i].r * (p.s === 'p' && !['arco', 'atril', 'globos'].includes(p.i) ? 1.7 : 1.05)); } pinta(); guarda(); }
+
+/* ---------- cámara ---------- */
+let altoPanel = 0, lat = 0; const ret = () => W() < H();
+const lente = z => { const l = Math.log2(z), b = ret() ? 70 : 52; return { fov: lim(b - (ret() ? 22 : 17) * l, 30, 94), d: (ret() ? 3.1 : 3.3) * 2 ** (-.45 * l) }; };
+function acerca(z, ms) { est.zoom = lim(z, .45, 3); const q = lente(est.zoom); if (ms) S.lleva({ x: S.G.x, y: S.G.y, z: S.G.z, az: S.G.az, el: S.G.el, ...q }, ms); else { Object.assign(S.G, q); S.ver(); } pintaZoom(); }
+const pintaZoom = () => document.querySelectorAll('#zoom [data-z]').forEach(b => { const on = Math.abs(Math.log2(est.zoom / b.dataset.z)) < .5; b.setAttribute('aria-pressed', on); b.textContent = (on ? est.zoom.toFixed(1).replace(/\.0$/, '') : b.dataset.z).replace('.', ',') + '×'; });
+function encuadra(ms = 1500) { const a = ala(), r = ALAS[a].rot, z = est.zoom; S.zona = { x: est.x, z: est.z, r: 3.2, el: [2 * rad, 84 * rad], d: [1, 6] }; const n = est.mesas.length, lej = n > 1 && !(est.giro % 2) ? 1 + .22 * (n - 1) : 1, q = lente(z); return S.lleva({ x: est.x - Math.sin(r) * .45, y: .95, z: est.z - Math.cos(r) * .45, az: r + .2, el: 15 * rad, fov: Math.min(94, q.fov * lej), d: q.d, p: 0, al: altoPanel - 40, la: 0 }, ms); }
+function planoCam(ms) { const top = 66, uw = W() - lat, uh = H() - altoPanel - top, t = 2 * Math.tan(14 * rad), d = Math.max((ret() ? 17.6 : 19) * H() / (t * uw), 14.6 * H() / (t * uh)); S.zona = { x: 7.7, z: 6, r: 7, el: [18 * rad, 88 * rad], d: [d * .28, d * 1.25] }; return S.lleva({ x: 7.7, y: .4, z: 6, az: 45 * rad, el: 50 * rad, fov: 28, d, p: 1, al: altoPanel - top, la: lat }, ms); }
+
+/* ---------- dedos y ratón ---------- */
+let gesto = null; const dedos = new Map(), medio = () => { const [a, b] = [...dedos.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; }, plY = new THREE.Plane(v3(0, 1, 0), 0), hit = v3(0, 0, 0);
+const enY = (x, y, h) => { plY.constant = -h; return S.apunta(x, y).ray.intersectPlane(plY, hit) ? hit.clone() : null; };
+const mesaEn = (x, y) => { const h = enY(x, y, .72); if (!h) return 0; const q = reparto().find(m => { const c = caja(m.x, m.z, m.r, [LARGO / 2 + .12, ANCHO / 2 + .3]); return h.x > c[0] && h.x < c[1] && h.z > c[2] && h.z < c[3]; }); return q ? q.n : 0; };
+function piezaEn(x, y) { const h = S.apunta(x, y).intersectObjects([...S.dec.vivos.values()], true).find(o => o.object.visible); let g = h?.object; while (g && !g.userData.id) g = g.parent; let p = g && est.piezas.find(q => q.id === g.userData.id); if (!p || p.i === 'mantel') { let b = 34; p = null; for (const q of est.piezas) { if (!'mp'.includes(q.s) || q.i === 'arco') continue; const w = punto(q); w.y += q.s === 'p' ? .9 : .12; const s = S.pantalla(w), d = Math.hypot(s.x - x, s.y - y); if (s.ok && d < b) { b = d; p = q; } } } return p; }
 if (ok3d) {
-  const c = vis.ren.domElement, mira = vis.mira, cam = vis.cam;
-  c.addEventListener('pointerdown', e => { if (est.paso !== 2) return; dedos.set(e.pointerId, e); c.setPointerCapture(e.pointerId); vis.tocando = true; arr = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mov: false }; mira.vy = mira.vp = 0; });
-  c.addEventListener('pointermove', e => { if (!arr || !dedos.has(e.pointerId)) return; dedos.set(e.pointerId, e);
-    if (dedos.size === 2) { const [a, b] = [...dedos.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pz) vis.zoom(pz / d); pz = d; arr.mov = true; return; }
-    if (!arr.mov && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 7) return; if (!arr.mov) { arr.mov = true; arr.x = e.clientX; arr.y = e.clientY; cierraMenu(); }
-    const k = mira.fov * Math.PI / 180 / H() * 1.1; mira.vy = (e.clientX - arr.x) * k; mira.vp = (e.clientY - arr.y) * k; mira.yaw += mira.vy; mira.pitch += mira.vp; arr.x = e.clientX; arr.y = e.clientY; arr.t = performance.now(); ver(); });
-  const fin = e => { const a = arr; dedos.delete(e.pointerId); pz = 0; if (dedos.size) return; arr = null; vis.tocando = false; if (a && (!a.t || performance.now() - a.t > 60)) mira.vy = mira.vp = 0; if (a && !a.mov && e.type === 'pointerup') toca(e.clientX, e.clientY); };
-  c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin); c.addEventListener('wheel', e => { if (est.paso === 2) { e.preventDefault(); vis.zoom(e.deltaY > 0 ? 1.06 : .94); } }, { passive: false }); vis.alDibujar = ubica;
+  const c = S.ren.domElement; c.oncontextmenu = e => e.preventDefault();
+  c.addEventListener('pointerdown', e => { if (est.paso !== 1 && est.paso !== 2) return; c.setPointerCapture(e.pointerId); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (S.volando && est.paso === 1) return; S.tocando = true;
+    if (dedos.size === 2) { if (gesto?.t === 'pieza' || gesto?.t === 'mesas') sueltaG(); gesto = { t: 'dos', ...medio(), mov: true }; return; }
+    gesto = { t: e.button === 2 || e.shiftKey ? 'mueve' : 'gira', x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mov: false, tm: 0 };
+    if (est.paso === 2 && gesto.t === 'gira') { const p = piezaEn(e.clientX, e.clientY), grande = p && (p.i === 'arco' || p.s === 'a' || p.s === 'w'); if (p && p.s !== 't' && (p.id === est.sel || !grande)) { const q = p.s === 'a' && p.i !== 'neon' && p.i !== 'globos' ? hayArco() : p, s = S.pantalla(punto(q)); gesto = { ...gesto, t: 'pieza', p: q, id: p.id, dx: s.x - e.clientX, dy: s.y - e.clientY }; } else if (est.tab === 'mesas' && est.mesas.includes(mesaEn(e.clientX, e.clientY))) { const h = enY(e.clientX, e.clientY, .75); gesto = { ...gesto, t: 'mesas', dx: est.x - h.x, dz: est.z - h.z }; } }
+  });
+  c.addEventListener('pointermove', e => { if (!dedos.has(e.pointerId) || !gesto) return; dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); const g = gesto;
+    if (g.t === 'dos') { if (dedos.size < 2) return; const m = medio(); if (est.paso === 2) acerca(est.zoom * m.d / g.d); else { S.G.d = lim(S.G.d * g.d / m.d, ...S.zona.d); } S.mueve(m.x - g.x, m.y - g.y); Object.assign(g, m); return; }
+    if (!g.mov) { if (Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 6) return; g.mov = true; g.x = e.clientX; g.y = e.clientY; $('gira').classList.add('no'); if (g.t === 'pieza') { elige(g.p.id); $('menu').hidden = true; } else if (g.t !== 'gira' && g.t !== 'mueve') cierraMenu(); document.body.classList.add('mueve'); }
+    const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY; g.tm = performance.now();
+    if (g.t === 'gira') { const k = (est.paso === 1 ? .0062 : .0052) * Math.min(1, S.C.fov / 50 + .35); S.gira(dx * k, dy * k); } else if (g.t === 'mueve') S.mueve(dx, dy); else if (g.t === 'pieza') llevaPieza(g.p, e.clientX + g.dx, e.clientY + g.dy); else llevaMesas(e.clientX, e.clientY, g); });
+  const fin = e => { if (!dedos.delete(e.pointerId)) return; const g = gesto; if (dedos.size) { const [q] = dedos.values(); gesto = { t: 'gira', x: q.x, y: q.y, x0: q.x, y0: q.y, mov: true }; return; } gesto = null; if (g && g.t === 'gira' && performance.now() - g.tm > 70) S.tocando = true; S.tocando = false; document.body.classList.remove('mueve'); if (!g) return; if (g.t === 'pieza' && g.mov) { const m = est.piezas.find(p => p.id === g.p.id); m && elige(m.id); guarda(); } if (g.t === 'mesas') { S.marco(null); guarda(); } if (!g.mov && e.type === 'pointerup') toca(e.clientX, e.clientY, g); };
+  c.addEventListener('pointerup', fin); c.addEventListener('pointercancel', fin);
+  c.addEventListener('wheel', e => { if (est.paso !== 1 && est.paso !== 2) return; e.preventDefault(); const k = Math.exp(-lim(e.deltaY, -120, 120) * .0016); if (est.paso === 2) acerca(est.zoom * k); else { S.G.d = lim(S.G.d / k, ...S.zona.d); S.ver(); } }, { passive: false });
 }
-const ray = new THREE.Raycaster();
-function toca(x, y) {
-  if (est.item) { // encaja en el lugar compatible más cercano a donde se tocó
-    let b = null; for (const m of mks) { if (!m.vis) continue; const d = Math.hypot(m.sx - x, m.sy - y); if (!b || d < b.d) b = { d, m }; }
-    if (b && b.d < 190) pon(b.m.lugar); else aviso('Ahí no encaja. Toca uno de los puntos que brillan.'); return;
-  }
-  ray.setFromCamera(new THREE.Vector2(x / W() * 2 - 1, 1 - y / H() * 2), vis.cam); const hit = ray.intersectObjects([...dec.vivos.values()], true)[0]; if (!hit) return cierraMenu(); let g = hit.object; while (g && !g.userData.lugar) g = g.parent; if (g) abreMenu(g.userData.lugar, hit.point);
+function sueltaG() { S.marco(null); if (gesto?.t === 'pieza') elige(gesto.p.id); }
+function llevaPieza(p, x, y) {
+  const e = pide(p.i), arco = hayArco();
+  if (e.includes('m')) { const h = enY(x, y, T), q = h && sobreMesa(h.x, h.z, .1); if (q?.si || !e.includes('p')) { if (q) { if (p.s !== 'm') p.r = 0; Object.assign(p, { s: 'm', x: q.x, z: q.z }); enMesa(p); } return aplica(); } }
+  if (e.includes('w') || e.includes('a')) { // cerca del arco se cuelga de él; si no, va a la pared (letrero) o al piso (globos)
+    const s = arco && S.pantalla(v3(arco.x, 1.3, arco.z)), t = arco && S.pantalla(v3(arco.x, 2.2, arco.z)); if (arco && Math.hypot(s.x - x, s.y - y) < Math.abs(s.y - t.y) * (p.s === 'a' ? 1.5 : 1.05)) { if (p.s !== 'a') { Object.assign(p, { s: 'a', x: 0, z: 0, r: 0 }); aplica(); } return; }
+    if (e.includes('w')) { const ra = S.apunta(x, y).ray, L = [[new THREE.Plane(v3(1, 0, 0), -M.KX - .15), q => q.z < M.KZ && q.z > .2], [new THREE.Plane(v3(0, 0, 1), -M.KZ - .15), q => q.x < M.KX && q.x > .2]]; for (const [pl, si] of L) { const q = ra.intersectPlane(pl, hit); if (q && si(q) && ra.direction.dot(pl.normal) < 0) { Object.assign(p, { s: 'w', x: q.x + (pl.normal.x ? .02 : 0), z: q.z, y: q.y }); enPared(p); return aplica(); } } return; } }
+  const h = enY(x, y, 0); if (!h || Math.hypot(h.x - est.x, h.z - est.z) > 7) return; if (p.s !== 'p') p.r = ALAS[ala()].rot; Object.assign(p, { s: 'p', x: h.x, z: h.z }); enPiso(p, 1); aplica();
+}
+function llevaMesas(x, y, g) { const h = enY(x, y, .75); if (!h) return; const nx = h.x + g.dx, nz = h.z + g.dz, r = rotDe(), n = est.mesas.length, t = [[nx, nz], [nx, est.z], [est.x, nz]].find(p => cabe(...p, r, n, est.modo)); if (t) acomoda({ x: t[0], z: t[1] }, 1); S.marco({ x: est.x, z: est.z, r, h: huella(n, est.modo), mal: !t }); }
+function toca(x, y, g) {
+  if (est.paso === 1) { const n = mesaEn(x, y); if (n) sienta(n); return; }
+  const p = g.t === 'pieza' ? est.piezas.find(q => q.id === g.id) : piezaEn(x, y); if (p && p.s !== 't') { elige(p.id); return aviso(p.s === 'a' && p.i !== 'neon' && p.i !== 'globos' ? ITEMS[p.i].n : `${ITEMS[p.i].n}: arrástralo a donde quieras`); }
+  const n = mesaEn(x, y); if (est.sel || !$('menu').hidden) { elige(0); if (!n || est.mesas.includes(n)) return; } if (!n) return; if (est.mesas.includes(n)) { if (est.tab !== 'mesas') { tab('mesas'); aviso('Arrastra la mesa, gírala o une otra'); } return; } if (ocup().includes(n)) return aviso(`La mesa ${n} está ocupada a esa hora`); const m = mesaDe(n); aviso(`Mesa ${n}, libre`); menu([['Ver desde aquí', () => sienta(n)], ['Unir a la mía', () => unir(n)]], () => v3(m.x, 1.05, m.z));
 }
 
-/* ---------- marcas sobre la imagen ---------- */
-let mks = [], L = {}, altoPanelC = 0, lat = 0; const capa = $('marcas'), pv = v3(0, 0, 0);
-function marcas() {
-  capa.textContent = ''; mks = []; document.querySelectorAll('.mas').forEach(b => b.remove()); if (!ok3d || est.paso !== 2 || !est.item) return ver();
-  destinos().forEach(l => { const b = document.createElement('button'); b.className = 'mk lug'; b.onclick = () => pon(l.id); b.setAttribute('aria-label', `Poner ${ITEMS[est.item].n} ${l.donde}`); capa.append(b); mks.push({ b, pos: l.punto, lugar: l.id }); }); ver();
-}
-const lado = p => p.clone().sub(vis.cam.position).applyQuaternion(vis.cam.quaternion.clone().invert()).x;
-function ubica() {
-  let i = 0, d = 0; const lim = H() - altoPanelC, cam = vis.cam;
-  for (const m of mks) { pv.copy(m.pos).project(cam); m.sx = (pv.x + 1) / 2 * W(); m.sy = (1 - pv.y) / 2 * H(); m.vis = pv.z <= 1 && m.sx > 30 && m.sx < W() - lat - 30 && m.sy > 50 && m.sy < lim + 6; m.b.hidden = !m.vis; if (m.vis) m.b.style.transform = `translate(${m.sx.toFixed(1)}px,${m.sy.toFixed(1)}px)`; else lado(m.pos) < 0 ? i++ : d++; }
-  if (est.paso === 2 && est.item) flechas(i, d);
-  $('frente').hidden = est.paso !== 2 || Math.cos(vis.mira.yaw - vis.mira.y0) > .6;
-  if (menuEn && !$('menu').hidden) { pv.copy(menuEn).project(cam); const mw = $('menu').offsetWidth / 2 + 8, x = Math.max(mw, Math.min(W() - lat - mw, (pv.x + 1) / 2 * W())), y = Math.max(170, Math.min(lim - 8, (1 - pv.y) / 2 * H() - 16)); $('menu').style.transform = `translate(${x}px,${y}px)`; if (pv.z > 1) cierraMenu(); }
-}
-function flechas(i, d) { [['i', i], ['d', d]].forEach(([k, n]) => { let b = document.querySelector('.mas.' + k); if (!n) return b && b.remove(); if (!b) { b = document.createElement('button'); b.className = 'mas ' + k; b.onclick = () => { const f = mks.find(m => !m.vis && (lado(m.pos) < 0) === (k === 'i')); if (f) vis.girarA(f.pos, rm); }; document.body.append(b); } const t = k === 'i' ? `‹ ${n} más` : `${n} más ›`; if (b.textContent !== t) { b.textContent = t; b.setAttribute('aria-label', `Girar para ver ${n} lugares más`); } }); }
-
-/* ---------- poner, mover y quitar ---------- */
-let menuEn = null, menuL = '';
-function destinos() { // lugares donde encaja lo elegido; lo del arco sirve aunque el arco aún no esté
-  const t = ITEMS[est.item].en, todos = Object.values(L).filter(l => t.includes(l.tipo)), hayArco = [...est.puesto].some(([, i]) => i === 'arco');
-  let r = todos.filter(l => l.padre && hayArco ? est.puesto.has(l.padre) : true); const lib = r.filter(l => !est.puesto.has(l.id)); return lib.length ? lib : r;
-}
-function elige(id) {
-  cierraMenu(); if (est.item === id) { suelta(); return; } est.item = id; est.moviendo = ''; apunta();
-}
-function apunta() { const ds = destinos(); pintaItems(); marcas(); aviso(`Toca dónde quieres: ${ITEMS[est.item].n.toLowerCase()}`, 1);
-  vis.cam.updateMatrixWorld(); const frente = ds.some(l => { pv.copy(l.punto).project(vis.cam); return pv.z < 1 && Math.abs(pv.x) < .85 && Math.abs(pv.y) < .8; }); if (!frente && ds[0]) vis.girarA(ds[0].punto, rm); }
-function suelta() { est.item = est.moviendo = ''; pintaItems(); marcas(); aviso(''); }
-function pon(id) {
-  const l = L[id], it = est.item; if (!l) return; let nuevoArco = false;
-  if (est.moviendo) { const de = est.moviendo, hijos = [...est.puesto].filter(([k]) => k.startsWith(de + ':')); est.puesto.delete(de); if (it === 'arco') hijos.forEach(([k, v]) => { est.puesto.delete(k); est.puesto.set(k.replace(de, id), v); }); }
-  if (l.padre && est.puesto.get(l.padre) !== 'arco') { est.puesto.set(l.padre, 'arco'); nuevoArco = true; }
-  est.puesto.set(id, it); est.ocasion = ''; navigator.vibrate?.(12); est.item = est.moviendo = ''; aplica(); marcas();
-  if (it === 'neon') return pideTexto(); aviso(nuevoArco ? 'Listo. Le pusimos el arco para que se sostenga.' : `${ITEMS[it].n}: ¡quedó! Tócalo para moverlo o quitarlo.`);
-}
-function abreMenu(l, p) { menuL = l; menuEn = p.clone(); const it = est.puesto.get(l); $('menu').hidden = false; $('menu').querySelector('[data-a=texto]').hidden = it !== 'neon'; $('menu').querySelector('[data-a=mover]').hidden = !Object.values(L).some(x => x.id !== l && ITEMS[it].en.includes(x.tipo) && (!x.padre || est.puesto.has(x.padre))); aviso(ITEMS[it].n); ver(); }
-function cierraMenu() { if ($('menu').hidden) return; $('menu').hidden = true; menuEn = null; }
-$('menu').onclick = e => { const a = e.target.dataset.a; if (!a) return; const l = menuL; cierraMenu(); if (a === 'texto') return pideTexto(); if (a === 'mover') { est.item = est.puesto.get(l); est.moviendo = l; return apunta(); } for (const k of [...est.puesto.keys()]) if (k === l || k.startsWith(l + ':')) est.puesto.delete(k); est.ocasion = ''; aplica(); aviso('Quitado'); };
-function pideTexto() { const t = prompt('¿Qué dice el letrero? (máximo 24 letras)', est.texto); if (t !== null && t.trim()) { est.texto = t.trim().slice(0, 24); aplica(); } aviso('Toca el letrero para cambiar el texto.'); }
-function aplica() { vis?.pinta(est); pintaItems(); guarda(); }
+/* ---------- lo que flota sobre el local ---------- */
+let menuP = null, menuA = []; function menu(a, p) { menuA = a.filter(q => q[0]); menuP = p; $('menu').innerHTML = menuA.map((q, i) => `<button data-a="${i}">${q[0]}</button>`).join(''); $('menu').hidden = false; ubica(); }
+function cierraMenu() { $('menu').hidden = true; menuP = null; if (est.sel) { est.sel = 0; S?.elegido(null); } }
+$('menu').onclick = e => { const a = menuA[e.target.dataset.a]; if (!a) return; const s = est.sel; if (!s) cierraMenu(); a[1](); };
+function marcaMesas() { const l = $('marcas'), oc = ocup(); l.querySelectorAll('.mesa').forEach(b => b.remove()); if (est.paso !== 1 || est.dim !== 3 || !ok3d) return; MESAS.forEach(m => { const b = document.createElement('button'); b.className = 'mk mesa'; b.dataset.n = m.n; b.textContent = m.n; b.disabled = oc.includes(m.n); b.setAttribute('aria-label', `Mesa ${m.n}, ${b.disabled ? 'ocupada' : 'libre'}`); b.onclick = () => sienta(m.n); l.append(b); }); ubica(); }
+function ubica() { if (!S) return; if (est.paso === 1) { const d = reparto(); document.querySelectorAll('#marcas .mesa').forEach(b => { const q = d[b.dataset.n - 1], p = S.pantalla(v3(q.x, 1.7, q.z)); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; }); }
+  if (menuP && !$('menu').hidden) { const p = S.pantalla(menuP()), mw = $('menu').offsetWidth / 2 + 8; if (!p.ok) return; $('menu').style.transform = `translate(${lim(p.x, mw, W() - mw)}px,${lim(p.y, 158, H() - altoPanel - 62)}px)`; }
+  if (est.paso === 2) $('frente').hidden = Math.hypot(S.G.x - est.x, S.G.z - est.z) < .8 && Math.cos(S.G.az - ALAS[ala()].rot) > .75 && S.G.el < 40 * rad; }
 
 /* ---------- paneles ---------- */
-let avT = 0; function aviso(t, fijo) { const a = $('avi'); clearTimeout(avT); if (!t) { a.classList.add('no'); return; } a.textContent = t; a.classList.remove('no'); if (!fijo) avT = setTimeout(() => a.classList.add('no'), 3600); }
+let avT = 0; function aviso(t, fijo) { const a = $('avi'); clearTimeout(avT); if (!t) { a.classList.add('no'); return; } a.textContent = t; a.classList.remove('no'); if (!fijo) avT = setTimeout(() => a.classList.add('no'), 3400); }
 const ocup = () => ocupadas($('fecha').value, $('hora').value, MESAS.map(m => m.n));
-const mide = () => { const pc = W() >= 1000; lat = pc && est.paso ? 418 : 0; document.documentElement.style.setProperty('--lat', lat + 'px'); altoPanelC = est.paso && !pc ? H() - ([...document.querySelectorAll('.pan')].find(p => !p.hidden)?.getBoundingClientRect().top ?? H()) : 0; document.documentElement.style.setProperty('--pan', altoPanelC + 'px'); };
+const mide = () => { const pc = W() >= 1000; lat = pc && (est.paso === 1 || est.paso === 3) ? 418 : 0; document.documentElement.style.setProperty('--lat', lat + 'px'); altoPanel = est.paso && !lat ? H() - ([...document.querySelectorAll('.pan')].find(p => !p.hidden)?.getBoundingClientRect().top ?? H()) : 0; if (est.paso === 3) altoPanel = Math.min(altoPanel, H() * .5); document.documentElement.style.setProperty('--pan', altoPanel + 'px'); };
 function paso(n) {
-  est.paso = n; if (est.item) suelta(); cierraMenu(); [0, 1, 2, 3].forEach(i => { $('p' + i).hidden = i !== n; }); $('atras').hidden = n === 0 || n === 3; $('atrasT').textContent = n === 1 ? 'Entrada' : 'Plano'; $('dim').hidden = n !== 1; $('frente').hidden = true; $('luz').hidden = n === 3 || (n === 1 && est.dim === 2);
-  mide(); $('port').hidden = n !== 0; $('maq').hidden = !(n === 1 && est.dim === 3); $('plano2').hidden = !(n === 1 && est.dim === 2); $('esc').classList.toggle('si', n >= 2); aviso(''); marcas();
-  if (n === 0) portada(); if (n === 1) { plano2(); tallaMaq(); marcaMesas(); $('lam').style.transform = ''; $('lam').style.opacity = ''; previos(); } if (n >= 2) vis?.talla(Math.min(H() * .62, n === 2 ? altoPanelC : 0), lat);
+  est.paso = n; cierraMenu(); [0, 1, 2, 3].forEach(i => { $('p' + i).hidden = i !== n; }); $('atras').hidden = n === 0 || n === 3; $('atrasT').textContent = n === 1 ? 'Entrada' : 'Plano'; $('carta').hidden = n !== 0; $('dim').hidden = n !== 1; $('cual').hidden = n !== 2; $('zoom').hidden = n !== 2 || !ok3d; $('frente').hidden = true; $('luz').hidden = n === 3 || (n === 1 && est.dim === 2);
+  mide(); $('port').hidden = n !== 0; $('plano2').hidden = !(n === 1 && est.dim === 2); $('esc').classList.toggle('si', ok3d && (n >= 2 || (n === 1 && est.dim === 3))); $('gira').hidden = !(n === 1 && est.dim === 3 && ok3d); aviso('');
+  if (n === 0) portada(); if (n === 1) plano2(); marcaMesas(); if (n === 2) pinta();
 }
-async function sienta(n) { // acercarse a la mesa mientras carga su foto, y quedar sentado ahí
-  if (entrando || ocup().includes(n)) return; entrando = true; est.mesa = n; L = lugares(mesaDe(n)); const m = mesaDe(n), l = $('lam');
-  if (ok3d) { if (est.paso === 1 && est.dim === 3 && !rm) { const [x, y] = enMaq(m.x, .8, m.z); l.style.transformOrigin = `${x * 100}% ${y * 100}%`; l.style.transform = 'scale(3.2)'; l.style.opacity = 0; } const t = setTimeout(() => aviso('Preparando tu mesa…', 1), 900); try { await Promise.all([vis.pon(m, est.noche), new Promise(r => setTimeout(r, rm || est.paso !== 1 ? 0 : 750))]); } catch { clearTimeout(t); entrando = false; l.style.transform = l.style.opacity = ''; return aviso('No cargó la vista. Revisa tu internet y toca la mesa otra vez.'); } clearTimeout(t); vis.pinta(est); }
-  entrando = false; paso(2); vis?.frente(); guarda(); if (!est.item) aviso(ok3d ? 'Desliza para mirar el lugar' : 'Elige un montaje o una decoración');
+async function irPlano() { const de = est.paso; paso(1); if (est.dim !== 3 || !ok3d) return; if (!S.est.listo) $('marcas').hidden = true; if (!await listo()) return; $('marcas').hidden = false; S.mesas(reparto(), 1); if (de === 2) planoCam(1300); else { await planoCam(0); S.C.az -= .5; S.C.d *= 1.12; } S.ver(); }
+let entrando = false;
+async function sienta(n) { // acercarse a una mesa y quedar en ella; si ya había decoración, se va contigo
+  if (entrando || ocup().includes(n)) return; entrando = true; const cambio = est.mesas.length && est.mesas[0] !== n; cierraMenu();
+  if (ok3d && !await listo()) { entrando = false; return; } $('marcas').hidden = false; const unidas = est.mesas.length > 1; if (cambio) pasaA(n); else if (!est.mesas.length) { const m = mesaDe(n); Object.assign(est, { mesas: [n], x: m.x, z: m.z, giro: 0, modo: 'fila' }); }
+  const de = est.paso; paso(2); if (S) { S.mesas(reparto(), de !== 2); S.refleja(n); } aplica(); entrando = false; if (S) await encuadra(de === 2 ? 1100 : 1700); if (est.paso !== 2) return;
+  if (cambio && unidas) aviso(`Mesa ${n}. Las que habías unido volvieron a su lugar.`); else if (est.personas > est.mesas.length * CONFIG.porMesa) { tab('mesas'); aviso(`Son ${est.personas} personas: toca «Unir mesa»`); } else if (de !== 2) aviso(ok3d ? (matchMedia('(pointer:coarse)').matches ? 'Desliza para mirar y pellizca para acercar' : 'Arrastra para mirar y usa la rueda para acercar') : 'Elige un montaje o una decoración');
 }
+function vecina(d) { const o = ocup(), i = est.mesas[0] - 1; for (let k = 1; k <= MESAS.length; k++) { const m = MESAS[(i + d * k + MESAS.length * k) % MESAS.length]; if (!o.includes(m.n) && m.n !== est.mesas[0]) return sienta(m.n); } aviso('No hay más mesas libres a esa hora.'); }
 function plano2() {
-  const oc = ocup(), alto = altoPanelC; $('plano2').style.paddingBottom = alto + 14 + 'px'; $('plano2').style.paddingRight = lat + 12 + 'px'; const P = [];
+  const oc = ocup(), alto = altoPanel; $('plano2').style.paddingBottom = alto + 14 + 'px'; $('plano2').style.paddingRight = lat + 12 + 'px'; const P = [];
   P.push(`<defs><pattern id="ry" width=".34" height=".34" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".34" height=".34" fill="#3b2f2b"/><rect width=".16" height=".34" fill="#6e574f"/></pattern><pattern id="ps" width="1.175" height="1.175" patternUnits="userSpaceOnUse"><rect width="1.175" height="1.175" fill="#5a2c26"/><path d="M0 0H1.175M0 0V1.175" stroke="#7b4a40" stroke-width=".035"/></pattern></defs>`);
   P.push(`<path d="M${M.KX} 0H${M.W}V${M.D}H0V${M.KZ}H${M.KX}Z" fill="url(#ps)"/><rect width="${M.KX}" height="${M.KZ}" fill="#2a261f" stroke="#d9b26f" stroke-width=".07"/><text x="${M.KX / 2}" y="${M.KZ / 2}" font-size=".72" fill="#d9b26f">Cocina</text><rect x="${M.KX - .22}" y="${M.KZ - .22}" width=".5" height=".5" fill="#0d0b09" stroke="#d9b26f" stroke-width=".04"/><rect x="${M.KX + .05}" y="4.03" width=".24" height="2.15" rx=".1" fill="#4f7a45"/>`);
   P.push(`<path d="M${M.W} 0V8.2M0 ${M.D}H9.3" stroke="#d9b26f" stroke-width=".05" stroke-dasharray=".25 .22" fill="none"/>`);
   [[14.55, .75, 1], [14.55, 2.8, 1], [14.55, 5.1, 1], [14.55, 7.3, 1], [1.1, 11.75, 0], [4.9, 11.75, 0], [8.6, 11.75, 0]].forEach(([x, y, l]) => { const w = l ? .5 : 1.3, h = l ? 1.3 : .5; P.push(`<rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx=".2" fill="#4f7a45"/>`); });
   P.push(`<g transform="translate(12.9 10.1) rotate(-45)"><rect x="-2.4" y="-1" width="4.8" height="2" rx=".12" fill="#17140f" stroke="#d9b26f" stroke-width=".07"/><text font-size=".62" y=".02">Entrada</text></g>`);
-  MESAS.forEach(m => { const o = oc.includes(m.n), g = m.ala === 'd' ? 90 : 0; P.push(`<g class="m" data-n="${m.n}" role="button" tabindex="${o ? -1 : 0}" aria-disabled="${o}" aria-label="Mesa ${m.n}, ${o ? 'ocupada' : 'libre'}" transform="translate(${m.x} ${m.z})" ${o ? 'style="cursor:not-allowed"' : ''}><rect x="-1.2" y="-1.1" width="2.4" height="2.2" fill="transparent"/><g transform="rotate(${g})">${[[-1, -.38], [-1, .38], [1, -.38], [1, .38]].map(([a, b]) => `<rect x="${a * .72 - .2}" y="${b - .23}" width=".4" height=".46" rx=".13" fill="${o ? '#6e574f' : '#e6dcc2'}"/>`).join('')}<rect class="t" x="-.5" y="-.8" width="1" height="1.6" rx=".1" fill="${o ? 'url(#ry)' : '#8fc48a'}" stroke="${o ? '#8b766e' : '#dff2dc'}" stroke-width=".04"/></g><text font-size=".72" font-weight="700" style="fill:${o ? '#e0d2cb' : '#10200f'}">${m.n}</text></g>`); });
+  reparto().forEach(m => { const o = oc.includes(m.n), g = 90 - m.r / rad; P.push(`<g class="m" data-n="${m.n}" role="button" tabindex="${o ? -1 : 0}" aria-disabled="${o}" aria-label="Mesa ${m.n}, ${o ? 'ocupada' : 'libre'}" transform="translate(${m.x} ${m.z})" ${o ? 'style="cursor:not-allowed"' : ''}><g transform="rotate(${g})"><rect x="-1" y="-.95" width="2" height="1.9" fill="transparent"/>${[[-1, -.38], [-1, .38], [1, -.38], [1, .38]].map(([a, b]) => `<rect x="${a * .72 - .2}" y="${b - .23}" width=".4" height=".46" rx=".13" fill="${o ? '#6e574f' : '#e6dcc2'}"/>`).join('')}<rect class="t" x="-.46" y="-.75" width=".92" height="1.5" rx=".1" fill="${o ? 'url(#ry)' : '#8fc48a'}" stroke="${o ? '#8b766e' : '#dff2dc'}" stroke-width=".04"/></g><text font-size=".72" font-weight="700" style="fill:${o ? '#e0d2cb' : '#10200f'}">${m.n}</text></g>`); });
   $('plano2').innerHTML = `<svg viewBox="-.4 -.4 15.7 12.9" role="group" aria-label="Plano del lugar">${P.join('')}</svg>`;
 }
-$('plano2').onclick = e => { const g = e.target.closest('.m'); if (g) +g.dataset.n && sienta(+g.dataset.n); }; $('plano2').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('.m'); if (g) { e.preventDefault(); sienta(+g.dataset.n); } } };
-function pintaItems() {
-  document.querySelectorAll('.it').forEach(b => { b.setAttribute('aria-pressed', b.dataset.i === est.item); b.classList.toggle('ya', [...est.puesto.values()].includes(b.dataset.i)); });
-  document.querySelectorAll('#ocas .chi').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === est.ocasion)); document.querySelectorAll('.pal').forEach(b => b.setAttribute('aria-checked', b.dataset.p === est.paleta)); $('limpiar').hidden = !est.puesto.size;
-  $('reservar').textContent = est.puesto.size ? 'Reservar con esta decoración' : 'Reservar esta mesa';
+$('plano2').onclick = e => { const g = e.target.closest('.m'); if (g) sienta(+g.dataset.n); }; $('plano2').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { const g = e.target.closest('.m'); if (g) { e.preventDefault(); sienta(+g.dataset.n); } } };
+const y = l => l.length < 2 ? String(l[0]) : l.slice(0, -1).join(', ') + ' y ' + l.at(-1);
+function pinta() {
+  document.querySelectorAll('.it').forEach(b => b.classList.toggle('ya', est.piezas.some(p => p.i === b.dataset.i))); document.querySelectorAll('#ocas .chi').forEach(b => b.dataset.o && b.setAttribute('aria-pressed', b.dataset.o === est.ocasion)); document.querySelectorAll('.pal').forEach(b => b.setAttribute('aria-checked', b.dataset.p === est.paleta)); $('limpiar').hidden = !est.piezas.length;
+  const n = est.mesas.length; $('cualT').textContent = n > 1 ? 'Mesas ' + y(est.mesas) : 'Mesa ' + (est.mesas[0] || ''); $('bSep').hidden = $('bModo').hidden = n < 2; $('bModo').textContent = est.modo === 'fila' ? 'Poner lado a lado' : 'Poner en fila'; $('puestos').textContent = `${n * CONFIG.porMesa} puestos`;
 }
+function tab(t) { est.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t)); document.querySelectorAll('.tira').forEach(d => { d.hidden = d.id !== t; }); mide(); if (S && est.paso === 2) { S.G.al = altoPanel - 40; S.ver(); } }
+$('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return; if (est.sel) elige(0); tab(t === est.tab ? '' : t); if (est.tab === 'mesas') aviso('Arrastra tu mesa para moverla'); };
 const fondoPal = c => `conic-gradient(${c[0]} 0 40%,${c[1]} 0 75%,${c[2]} 0)`;
-$('ocas').innerHTML = Object.entries(OCASIONES).map(([k, o]) => `<button class="chi" data-o="${k}">${o.n}</button>`).join('');
-$('ocas').onclick = e => { const k = e.target.dataset.o, o = OCASIONES[k]; if (!o) return; if (est.item) suelta(); cierraMenu(); est.ocasion = k; est.paleta = o.p; est.texto = o.t; est.puesto = new Map(Object.entries(o.d)); aplica(); aviso(`Toca cualquier cosa para moverla o quitarla.`); };
+$('ocas').innerHTML = Object.entries(OCASIONES).map(([k, o]) => `<button class="chi" data-o="${k}">${o.n}</button>`).join('') + '<button class="chi lim" id="limpiar">Quitar todo</button>';
+$('ocas').onclick = e => { const k = e.target.dataset.o, o = OCASIONES[k]; if (!o) return; elige(0); est.ocasion = k; est.paleta = o.p; est.texto = o.t; est.piezas = []; const a = ala(); for (const [i, s, u] of o.d) { const p = { id: num++, i, s, x: u || 0, z: 0, r: 0 }; if (s === 'p') { [p.x, p.z] = deWall(u, i === 'arco' ? .55 : .95, a); p.r = ALAS[a].rot + (i === 'arco' ? 0 : -.25 * Math.sign(u)); enPiso(p, 1); } if (s === 'm') enMesa(p); est.piezas.push(p); } S?.mesas(reparto(), 1); aplica(); aviso('Arrastra cualquier cosa para moverla'); };
 $('pals').innerHTML = Object.entries(PALETAS).map(([k, p]) => `<button class="pal" role="radio" data-p="${k}" aria-label="${p.n}" title="${p.n}"><i style="background:${fondoPal(p.c)}"></i></button>`).join('');
 $('pals').onclick = e => { const b = e.target.closest('.pal'); if (!b) return; est.paleta = b.dataset.p; aplica(); aviso(PALETAS[est.paleta].n); };
-$('items').innerHTML = Object.entries(ITEMS).map(([k, i]) => `<button class="it" data-i="${k}" aria-pressed="false"><img alt="" width="62" height="56" src="img/mini_${k}.webp"><span>${i.n}</span></button>`).join('');
-$('items').onclick = e => { const b = e.target.closest('.it'); if (b) ok3d ? elige(b.dataset.i) : (() => { const l = Object.values(L).find(x => ITEMS[b.dataset.i].en.includes(x.tipo) && !est.puesto.has(x.id)); if (l) { est.item = b.dataset.i; pon(l.id); } })(); };
-$('limpiar').onclick = () => { if (est.item) suelta(); cierraMenu(); est.puesto.clear(); est.ocasion = ''; aplica(); aviso('Mesa sin decoración'); };
-$('empezar').onclick = () => paso(1); $('atras').onclick = () => paso(est.paso === 1 ? 0 : 1); $('reservar').onclick = () => { resumen(); paso(3); $('p3').scrollTop = 0; }; $('cerrar').onclick = () => paso(2);
-$('dim').onclick = e => { const d = +e.target.dataset.d; if (!d) return; est.dim = d; botonesDim(); paso(1); };
+$('items').innerHTML = Object.entries(ITEMS).map(([k, i]) => `<button class="it" data-i="${k}"><img alt="" width="46" height="42" src="img/mini_${k}.webp"><span>${i.n.replace(' de neón', '').replace(' 180° con postre', ' 180°').replace(' brillante', '').replace(' blanco', '').replace(' blancas', '').replace(' dorado', '').replace(' en atril', '')}</span></button>`).join('');
+$('items').onclick = e => { const b = e.target.closest('.it'); if (b) agrega(b.dataset.i); };
+$('limpiar').onclick = e => { e.stopPropagation(); elige(0); est.piezas = []; est.ocasion = ''; S?.mesas(reparto(), 1); aplica(); aviso('Mesa sin decoración'); };
+$('bGirar').onclick = girar; $('bUnir').onclick = () => unir(); $('bSep').onclick = separar; $('bModo').onclick = () => intenta({ modo: est.modo === 'fila' ? 'bloque' : 'fila' }, est.modo === 'fila' ? 'Mesas lado a lado' : 'Mesas en fila');
+$('mAnt').onclick = () => vecina(-1); $('mSig').onclick = () => vecina(1); $('zoom').onclick = e => { const z = +e.target.dataset.z; if (z) { cierraMenu(); acerca(z, 420); } };
+$('empezar').onclick = irPlano; $('atras').onclick = () => est.paso === 1 ? paso(0) : irPlano(); $('reservar').onclick = () => { resumen(); paso(3); if (S) { S.G.al = altoPanel; S.G.la = lat; S.ver(); } $('p3').scrollTop = 0; }; $('cerrar').onclick = () => { paso(2); if (S) { S.G.al = altoPanel - 40; S.G.la = 0; S.ver(); } };
+$('dim').onclick = e => { const d = +e.target.dataset.d; if (!d || (d === 3 && !ok3d)) return; est.dim = d; botonesDim(); irPlano(); };
 const botonesDim = () => $('dim').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === est.dim));
-$('frente').onclick = () => { cierraMenu(); vis.girarA(L.pared.punto.clone().setY(1.2), rm); };
+$('frente').onclick = () => { cierraMenu(); est.zoom = 1; pintaZoom(); encuadra(700); };
 const SOL = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400L7 17M17 7l1.400-1.400"/></svg>', LUN = '<svg viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
-function luz() { $('luz').innerHTML = est.noche ? SOL : LUN; $('luz').setAttribute('aria-label', est.noche ? 'Ver de día' : 'Ver de noche'); $('luz').title = est.noche ? 'Ver de día' : 'Ver de noche'; if (est.paso === 0) portada(); if (est.paso === 1) { pintaMaq(); previos(); } if (est.paso >= 2 && vis) vis.pon(mesaDe(est.mesa), est.noche).then(() => vis.pinta(est), () => aviso('No cargó la vista. Revisa tu internet.')); }
-$('luz').onclick = () => { est.noche = !est.noche; luz(); aviso(est.noche ? 'Así se ve de noche' : 'Así se ve de día'); };
+
+function luz() { $('luz').innerHTML = est.noche ? SOL : LUN; const t = est.noche ? 'Ver de día' : 'Ver de noche'; $('luz').setAttribute('aria-label', t); $('luz').title = t; S?.fondo(est.noche ? '#17140f' : '#a9b4b8'); document.body.classList.toggle('dia', !est.noche); if (est.paso === 0) portada(); if (S && (cargando || S.est.listo)) { cargando = null; const v = setTimeout(() => aviso('Cambiando la luz…', 1), 350); carga().then(() => { clearTimeout(v); if (est.paso) aviso(est.noche ? 'Así se ve de noche' : 'Así se ve de día'); if (est.mesas.length) aplica(); }, () => { clearTimeout(v); aviso('No cargó. Revisa tu internet.'); }); } }
+$('luz').onclick = () => { est.noche = !est.noche; luz(); };
 const fechaL = () => new Date($('fecha').value + 'T12:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }), horaL = () => { const [h, m] = $('hora').value.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`; };
-function cambioFecha() { if (!$('fecha').value) $('fecha').value = ISO(new Date()); const h = +$('hora').value.slice(0, 2); est.noche = h >= 18 || h < 6; if (est.paso === 1) { luz(); plano2(); marcaMesas(); } }
+function cambioFecha() { if (!$('fecha').value) $('fecha').value = ISO(new Date()); const h = +$('hora').value.slice(0, 2), no = h >= 18 || h < 6; if (no !== est.noche) { est.noche = no; luz(); } if (est.paso === 1) { plano2(); marcaMesas(); } if (est.mesas.some(n => ocup().includes(n))) { est.mesas = []; est.piezas = est.piezas.filter(p => 'mat'.includes(p.s) && p.s !== 'a'); S?.decora({ piezas: [], marco: { x: 0, z: 0, r: 0 }, mesas: [], paleta: est.paleta, texto: '' }); S?.est.listo && S.mesas(reparto(), 1); aviso('Tu mesa está ocupada a esa hora. Elige otra.'); } }
 $('fecha').onchange = $('hora').onchange = cambioFecha;
-const pers = d => { est.personas = Math.max(1, Math.min(40, est.personas + d)); $('pers').textContent = est.personas; if (est.personas > CONFIG.porMesa && d > 0) aviso('Elige tu mesa principal. El restaurante te confirma cómo juntar las demás.'); }; $('menos').onclick = () => pers(-1); $('masp').onclick = () => pers(1);
-const lista = () => [...est.puesto].sort((a, b) => Object.keys(L).indexOf(a[0]) - Object.keys(L).indexOf(b[0])).map(([k, i]) => ITEMS[i].n + (i === 'neon' ? ` «${est.texto}»` : '') + (L[k].padre ? ' (en el arco)' : ` (${L[k].donde})`));
-function resumen() { const r = $('resumen'); r.textContent = ''; const f = (a, b) => { const d = document.createElement('div'), s = document.createElement('b'); s.textContent = a + ' '; d.append(s, b); r.append(d); }; f('Mesa ' + est.mesa, `para ${est.personas} ${est.personas === 1 ? 'persona' : 'personas'}`); f('Cuándo', `${fechaL()}, ${horaL()}`); if (est.puesto.size) { f('Decoración', [...est.puesto.values()].map(i => ITEMS[i].n + (i === 'neon' ? ` «${est.texto}»` : '')).join(', ')); f('Colores', PALETAS[est.paleta].n); } else f('Decoración', 'ninguna'); $('err').hidden = true; }
+const pers = d => { est.personas = lim(est.personas + d, 1, 40); $('pers').textContent = est.personas; if (est.personas > CONFIG.porMesa && d > 0) aviso('Elige tu mesa principal y luego le unes otra.'); }; $('menos').onclick = () => pers(-1); $('masp').onclick = () => pers(1);
+
+/* ---------- resumen y WhatsApp ---------- */
+function donde(p) { if (p.s === 'a') return ' (en el arco)'; if (p.s === 't') return ''; if (p.s === 'm') return est.mesas.length < 2 && Math.hypot(p.x, p.z) < .22 ? ' (en el centro de la mesa)' : ' (sobre la mesa)'; const a = ala(), { u, w } = enWall(p.x, p.z, a), l = u > .6 ? ' a la derecha' : u < -.6 ? ' a la izquierda' : ''; if (p.s === 'w') return ` (en la pared${l})`; return w < 1.25 ? ` (junto a la pared${l})` : l ? ` (${l.trim()} de la mesa)` : ' (al frente de la mesa)'; }
+const nomP = p => ITEMS[p.i].n + (p.i === 'neon' ? ` «${est.texto}»` : ''), acomodo = () => { const n = est.mesas.length, m = mesaDe(est.mesas[0]), t = []; if (n > 1) t.push(est.modo === 'fila' ? 'unidas en fila' : 'unidas lado a lado'); if (est.giro % 2) t.push('a lo ancho del salón'); if (n < 2 && Math.hypot(est.x - m.x, est.z - m.z) > .35) t.push('movida de su sitio'); return t.join(', '); }, cuales = () => (est.mesas.length > 1 ? 'Mesas ' : 'Mesa ') + y(est.mesas);
+function resumen() { const r = $('resumen'); r.textContent = ''; const f = (a, b) => { const d = document.createElement('div'), s = document.createElement('b'); s.textContent = a + ' '; d.append(s, b); r.append(d); }; f(cuales(), `para ${est.personas} ${est.personas === 1 ? 'persona' : 'personas'}${acomodo() ? ', ' + acomodo() : ''}`); f('Cuándo', `${fechaL()}, ${horaL()}`); if (est.piezas.length) { f('Decoración', est.piezas.map(nomP).join(', ')); f('Colores', PALETAS[est.paleta].n); } else f('Decoración', 'ninguna'); $('err').hidden = true; }
 $('enviar').onclick = () => {
   const n = $('nombre').value.trim(), err = t => { $('err').textContent = t; $('err').hidden = false; }; $('nombre').setAttribute('aria-invalid', !n); if (!n) { err('Escribe el nombre de la reserva.'); $('nombre').focus(); return; }
   if (new Date($('fecha').value + 'T' + $('hora').value) < new Date()) return err('Esa hora ya pasó. Vuelve al plano y elige otra.');
-  const t = ['Hola, quiero hacer una reserva en 180°.', '', `*Nombre:* ${n}`, `*Día:* ${fechaL()}`, `*Hora:* ${horaL()}`, `*Personas:* ${est.personas}`, `*Mesa:* ${est.mesa}`]; if (est.ocasion) t.push(`*Ocasión:* ${OCASIONES[est.ocasion].n}`); if (est.puesto.size) { t.push('', '*Decoración:*', ...lista().map(x => '- ' + x), `*Colores:* ${PALETAS[est.paleta].n}`); } const no = $('nota').value.trim(); if (no) t.push('', `*Nota:* ${no}`); if (est.puesto.size && location.protocol === 'https:') t.push('', 'Así la imagino: ' + location.href);
+  const t = ['Hola, quiero hacer una reserva en 180°.', '', `*Nombre:* ${n}`, `*Día:* ${fechaL()}`, `*Hora:* ${horaL()}`, `*Personas:* ${est.personas}`, `*${est.mesas.length > 1 ? 'Mesas' : 'Mesa'}:* ${y(est.mesas)}${acomodo() ? ` (${acomodo()})` : ''}`]; if (est.ocasion) t.push(`*Ocasión:* ${OCASIONES[est.ocasion].n}`); if (est.piezas.length) t.push('', '*Decoración:*', ...est.piezas.map(p => '- ' + nomP(p) + donde(p)), `*Colores:* ${PALETAS[est.paleta].n}`); const no = $('nota').value.trim(); if (no) t.push('', `*Nota:* ${no}`); if (location.protocol === 'https:') t.push('', 'Así la imagino: ' + location.href);
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t.join('\n'))}`, '_blank', 'noopener');
 };
-// el diseño viaja en el enlace (sin datos personales)
-function guarda() { const q = new URLSearchParams(); if (est.mesa) q.set('m', est.mesa); q.set('p', est.paleta); q.set('t', est.texto); if (est.ocasion) q.set('o', est.ocasion); if (est.puesto.size) q.set('d', [...est.puesto].map(([k, i]) => k + '~' + i).join(',')); history.replaceState(null, '', '#' + q); }
-function lee() { const q = new URLSearchParams(location.hash.slice(1)), m = +q.get('m'); if (!mesaDe(m)) return false; est.mesa = m; L = lugares(mesaDe(m)); if (PALETAS[q.get('p')]) est.paleta = q.get('p'); if (q.get('t')) est.texto = q.get('t').slice(0, 24); if (OCASIONES[q.get('o')]) est.ocasion = q.get('o'); (q.get('d') || '').split(',').forEach(x => { const [k, i] = x.split('~'); if (L[k] && ITEMS[i]?.en.includes(L[k].tipo)) est.puesto.set(k, i); }); for (const k of [...est.puesto.keys()]) if (L[k].padre && est.puesto.get(L[k].padre) !== 'arco') est.puesto.delete(k); return est.puesto.size > 0; }
+// el diseño viaja en el enlace (sin datos personales): medidas en centímetros y grados
+const cm = v => Math.round((v || 0) * 100);
+function guarda() { const q = new URLSearchParams(); if (est.mesas.length) { q.set('m', est.mesas.join('.')); q.set('a', [cm(est.x), cm(est.z), est.giro, est.modo[0]].join('~')); } q.set('p', est.paleta); q.set('t', est.texto); if (est.ocasion) q.set('o', est.ocasion); if (est.piezas.length) q.set('d', est.piezas.map(p => [p.i, p.s, cm(p.x), cm(p.z), Math.round(p.r / rad), cm(p.y)].join('~')).join('_')); clearTimeout(guarda.t); guarda.t = setTimeout(() => history.replaceState(null, '', '#' + q), 200); }
+function lee() { const q = new URLSearchParams(location.hash.slice(1)), oc = ocup(), ms = [...new Set((q.get('m') || '').split('.').map(Number))].filter(n => mesaDe(n)); if (!ms.length) return false; const m = mesaDe(ms[0]); Object.assign(est, { mesas: ms, x: m.x, z: m.z }); const [x, z, g, mo] = (q.get('a') || '').split('~'); if (mo) { const e = { giro: (+g || 0) & 3, modo: mo === 'b' ? 'bloque' : 'fila' }; Object.assign(est, e); const p = busca(+x / 100 || m.x, +z / 100 || m.z, rotDe(), ms.length, est.modo); if (p) [est.x, est.z] = p; } if (PALETAS[q.get('p')]) est.paleta = q.get('p'); if (q.get('t')) est.texto = q.get('t').slice(0, 24); if (OCASIONES[q.get('o')]) est.ocasion = q.get('o');
+  (q.get('d') || '').split('_').slice(0, 20).forEach(s => { const [i, d, ...n] = s.split('~'), v = n.map(Number); if (!ITEMS[i]?.en.includes(d) || v.some(k => !isFinite(k)) || v.length < 4) return; const p = { id: num++, i, s: d, x: v[0] / 100, z: v[1] / 100, r: v[2] * rad, y: v[3] / 100 }; if (d === 'p') enPiso(p); if (d === 'm') enMesa(p); if (d === 'w') enPared(p); est.piezas.push(p); }); if (!hayArco()) est.piezas = est.piezas.filter(p => p.s !== 'a'); if (oc.includes(ms[0])) return 'ocupada'; return true; }
 
 /* ---------- arranque ---------- */
 { const h = new Date(); $('fecha').min = ISO(h); if (h.getHours() >= 18) h.setDate(h.getDate() + 1); $('fecha').value = ISO(h); $('hora').innerHTML = Array.from({ length: 28 }, (_, i) => { const m = 480 + i * 30, a = m / 60 | 0, b = String(m % 60).padStart(2, '0'); return `<option value="${String(a).padStart(2, '0')}:${b}">${a % 12 || 12}:${b} ${a < 12 ? 'a. m.' : 'p. m.'}</option>`; }).join(''); $('hora').value = '19:00'; $('ej').hidden = !CONFIG.ejemplo; }
-botonesDim(); luz(); const conDiseno = lee(); pintaItems(); if (!conDiseno) paso(0);
+botonesDim(); tab('ocas'); luz(); pintaZoom(); const conDiseno = lee(); if (conDiseno !== true) paso(0);
 await Promise.race([Promise.all(['700 80px "Bodoni Moda"', '80px Sacramento', '700 40px Jost'].map(f => document.fonts.load(f, 'Aá180'))), new Promise(r => setTimeout(r, 4000))]);
-if (ok3d) requestAnimationFrame(cuadro);
-if (est.paso === 0) cuadroMaq(maq.g);
-if (conDiseno) { await sienta(est.mesa); if (est.paso !== 2) paso(1); }
-{ const g = document.createElement('div'); g.id = 'gira'; g.textContent = 'Arrastra para girar'; $('maq').append(g); }
-addEventListener('resize', () => { mide(); if (est.paso === 0) portada(); if (est.paso === 1) { tallaMaq(); plano2(); } if (est.paso >= 2) vis?.talla(Math.min(H() * .62, est.paso === 2 ? altoPanelC : 0), lat); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (est.item) suelta(); else if (est.paso === 3) paso(2); else cierraMenu(); } if (est.paso === 2 && vis && e.key.startsWith('Arrow') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) { const m = vis.mira; m.yaw += e.key === 'ArrowLeft' ? .12 : e.key === 'ArrowRight' ? -.12 : 0; m.pitch += e.key === 'ArrowUp' ? .08 : e.key === 'ArrowDown' ? -.08 : 0; ver(); } if (est.paso === 1 && est.dim === 3 && !/INPUT|SELECT/.test(e.target.tagName) && /Arrow(Left|Right)/.test(e.key)) { maq.g = Math.max(0, Math.min(GIROS.length - 1, maq.g + (e.key === 'ArrowLeft' ? -1 : 1))); pintaMaq(); } });
-if (/[?&]debug/.test(location.search)) window.__r = { est, vis, get mks() { return mks; }, get L() { return L; } };
+if (ok3d) { requestAnimationFrame(cuadro); talla(); carga().catch(() => {}); }
+if (conDiseno === true) { paso(1); $('marcas').hidden = true; const n = est.mesas[0]; if (!ok3d) sienta(n); else if (await listo()) { await planoCam(0); await sienta(n); } }
+function talla() { S.talla(); } let tR = 0;
+addEventListener('resize', () => { mide(); if (est.paso === 0) portada(); if (est.paso === 1) plano2(); clearTimeout(tR); tR = setTimeout(() => { if (!S?.est.listo) return; if (est.paso === 1) planoCam(200); if (est.paso === 2) acerca(est.zoom); S.G.al = S.C.al = est.paso === 2 ? altoPanel - 40 : S.G.al; S.ver(); }, 120); });
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'Escape') { if (est.paso === 3) $('cerrar').click(); else elige(0); } if ((e.key === 'Delete' || e.key === 'Backspace') && est.sel) quita(est.sel); if (S && (est.paso === 1 || est.paso === 2) && e.key.startsWith('Arrow')) { S.gira(e.key === 'ArrowLeft' ? .12 : e.key === 'ArrowRight' ? -.12 : 0, e.key === 'ArrowUp' ? .08 : e.key === 'ArrowDown' ? -.08 : 0); } });
+if (/[?&]debug/.test(location.search)) window.__r = { est, S, agrega, sienta, unir, girar, punto, reparto, tab };

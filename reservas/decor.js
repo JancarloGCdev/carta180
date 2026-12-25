@@ -1,6 +1,6 @@
 // Decoraciones que el restaurante ya muestra en su Instagram. Cada una sabe en qué lugares encaja y se adapta a ellos.
 import * as THREE from 'three';
-import { ALAS, MESAS, M, rng, junta, caja, lienzo, texBrillo } from './local.js';
+import { rng, junta, caja, lienzo, texBrillo } from './local.js';
 
 // c: colores de globos · bloques: por tramos (como la primera comunión) o mezclados
 export const PALETAS = {
@@ -10,43 +10,29 @@ export const PALETAS = {
   blanco: { n: 'Blanco y caramelo',     c: ['#c68a45', '#f5f2ec', '#b8862f', '#f8f6f1'], fleco: '#d8b26a', bloques: 1 },
   negro:  { n: 'Negro y dorado',        c: ['#1b1a1c', '#c9983a', '#1b1a1c', '#e0b95f'], fleco: '#c9983a' },
 };
-// en: tipos de lugar donde encaja
+// en: dónde se puede poner. m: mesa · p: piso · a: colgado del arco · w: pared · t: cubre toda la mesa
 export const ITEMS = {
-  arco:      { n: 'Arco dorado',      en: ['fondo'] },
-  globos:    { n: 'Globos',           en: ['arco:globos', 'piso'] },
-  neon:      { n: 'Letrero de neón',  en: ['arco:neon'] },
-  cortina:   { n: 'Cortina brillante', en: ['arco:cortina'] },
-  mantel:    { n: 'Mantel blanco',    en: ['mesa'] },
-  flores:    { n: 'Flores blancas',   en: ['puesto', 'piso'] },
-  girasoles: { n: 'Girasoles',        en: ['puesto', 'piso'] },
-  velas:     { n: 'Velas',            en: ['puesto'] },
-  torta:     { n: 'Torta',            en: ['puesto', 'piso'] },
-  aro:       { n: 'Aro 180° con postre', en: ['puesto'] },
-  atril:     { n: 'Cuadro en atril',  en: ['piso'] },
+  arco:      { n: 'Arco dorado',      en: 'p', solo: 1, r: .95 },
+  globos:    { n: 'Globos',           en: 'ap', r: .5 },
+  neon:      { n: 'Letrero de neón',  en: 'aw', solo: 1, r: .5 },
+  cortina:   { n: 'Cortina brillante', en: 'a', solo: 1, r: .5 },
+  mantel:    { n: 'Mantel blanco',    en: 't', solo: 1, r: .8 },
+  flores:    { n: 'Flores blancas',   en: 'mp', r: .2 },
+  girasoles: { n: 'Girasoles',        en: 'mp', r: .2 },
+  velas:     { n: 'Velas',            en: 'm', r: .17 },
+  torta:     { n: 'Torta',            en: 'mp', r: .22 },
+  aro:       { n: 'Aro 180° con postre', en: 'm', r: .2 },
+  atril:     { n: 'Cuadro en atril',  en: 'p', r: .45 },
 };
+// d: [qué, dónde, a lo largo, hacia la pared] — el fondo se mide desde la pared
 export const OCASIONES = {
-  cumple:   { n: 'Cumpleaños',       p: 'rosa',   t: 'Feliz cumpleaños',    d: { mesa: 'mantel', pared: 'arco', 'pared:globos': 'globos', 'pared:neon': 'neon', 'pared:cortina': 'cortina', m2: 'flores', m3: 'torta' } },
-  grado:    { n: 'Grado',            p: 'rojo',   t: 'Felicitaciones',      d: { pared: 'arco', 'pared:globos': 'globos', 'pared:neon': 'neon', der: 'torta', izq: 'atril', m2: 'girasoles' } },
-  comunion: { n: 'Primera comunión', p: 'salvia', t: 'Mi primera comunión', d: { mesa: 'mantel', pared: 'arco', 'pared:globos': 'globos', 'pared:neon': 'neon', der: 'torta', m2: 'aro' } },
-  bautizo:  { n: 'Bautizo',          p: 'blanco', t: 'Mi bautizo',          d: { mesa: 'mantel', pared: 'arco', 'pared:globos': 'globos', 'pared:neon': 'neon', m1: 'velas', m2: 'flores', der: 'torta' } },
+  cumple:   { n: 'Cumpleaños',       p: 'rosa',   t: 'Feliz cumpleaños',    d: [['mantel', 't'], ['arco', 'p', 0], ['globos', 'a'], ['neon', 'a'], ['cortina', 'a'], ['flores', 'm', 0], ['torta', 'm', .46]] },
+  grado:    { n: 'Grado',            p: 'rojo',   t: 'Felicitaciones',      d: [['arco', 'p', 0], ['globos', 'a'], ['neon', 'a'], ['torta', 'p', 1.35], ['atril', 'p', -1.4], ['girasoles', 'm', 0]] },
+  comunion: { n: 'Primera comunión', p: 'salvia', t: 'Mi primera comunión', d: [['mantel', 't'], ['arco', 'p', 0], ['globos', 'a'], ['neon', 'a'], ['torta', 'p', 1.35], ['aro', 'm', 0]] },
+  bautizo:  { n: 'Bautizo',          p: 'blanco', t: 'Mi bautizo',          d: [['mantel', 't'], ['arco', 'p', 0], ['globos', 'a'], ['neon', 'a'], ['velas', 'm', -.46], ['flores', 'm', 0], ['torta', 'p', 1.35]] },
 };
-
-/* ---------- lugares de cada mesa ---------- */
-const V = (x, y, z) => new THREE.Vector3(x, y, z), T = .765;
-const DIST = { d: 10.6 - M.KX, f: 8.9 - M.KZ };
-// marca: dónde se dibuja el punto · donde: cómo se dice en el mensaje
-export function lugares(m) {
-  const w = -DIST[m.ala] + .55, L = {
-    mesa: { tipo: 'mesa', p: V(0, 0, 0), marca: V(0, T, .1), donde: 'sobre toda la mesa' },
-    m1: { tipo: 'puesto', p: V(0, T, -.46), donde: 'en la mesa' }, m2: { tipo: 'puesto', p: V(0, T, 0), donde: 'en el centro de la mesa' }, m3: { tipo: 'puesto', p: V(0, T, .44), donde: 'en la mesa' },
-    izq: { tipo: 'piso', p: V(-1.32, 0, w + .42), donde: 'a la izquierda del fondo', giro: .3 }, der: { tipo: 'piso', p: V(1.32, 0, w + .42), donde: 'a la derecha del fondo', giro: -.3 },
-    pared: { tipo: 'fondo', p: V(0, 0, w), marca: V(0, 1.1, w), donde: 'al fondo, junto a la pared' },
-  };
-  for (const f of ['pared']) { const z = L[f].p.z; [['globos', .62, 1.95], ['neon', 0, 1.42], ['cortina', -.3, .8]].forEach(([k, x, y]) => { L[f + ':' + k] = { ...L[f], tipo: 'arco:' + k, marca: V(x, y, z), padre: f }; }); }
-  const mt = new THREE.Matrix4().makeRotationY(ALAS[m.ala].rot).setPosition(m.x, 0, m.z);
-  for (const k in L) { const l = L[k]; l.id = k; l.mundo = l.p.clone().applyMatrix4(mt); l.punto = (l.marca || l.p.clone().add(V(0, l.tipo === 'piso' ? .5 : .06, 0))).clone().applyMatrix4(mt); l.rot = ALAS[m.ala].rot + (l.giro || 0); }
-  return L;
-}
+export const T = .765;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- piezas ---------- */
 const std = o => new THREE.MeshStandardMaterial(o), DS = THREE.DoubleSide;
@@ -160,15 +146,28 @@ const matSombra = new THREE.MeshBasicMaterial({ map: texSombra, transparent: tru
 const APOYO = { flores: [.24, .24], girasoles: [.24, .24], velas: [.36, .32], torta: [.3, .3], aro: [.42, .38], atril: [.8, .8], arco: [1.9, .5], globos: [.8, .7] };
 function apoyo(g, it, l) { const t = l.tipo === 'piso' && !['atril', 'globos'].includes(it) ? [.72, .72] : APOYO[it]; if (!t || l.tipo.startsWith('arco:')) return; const m = new THREE.Mesh(sombraG, matSombra); m.scale.set(t[0], 1, t[1]); m.position.y = l.tipo === 'puesto' ? .011 : .02; m.renderOrder = -3; m.raycast = () => {}; g.add(m); }
 
+const TIPO = { p: 'piso', m: 'puesto', w: 'pared', t: 'mesa' };
 export function crearDecor(scene) {
-  const vivos = new Map(); // lugar -> grupo
-  const suelta = g => { scene.remove(g); g.traverse(o => { if (o.isSprite) return; if (o.isInstancedMesh) o.dispose(); if (o.geometry === sombraG) return; if (o.geometry && !COMP.has(o.geometry)) o.geometry.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); };
-  // e: { mesa, puesto: Map(lugar -> item), paleta, texto }. Solo rehace lo que cambió.
+  const vivos = new Map(); let luzN = null; // id -> grupo
+  const suelta = g => { scene.remove(g); g.traverse(o => { if (o.isSprite) return; if (o.isInstancedMesh) o.dispose(); if (o.geometry === sombraG) return; if (o.geometry && !COMP.has(o.geometry)) o.geometry.dispose(); if (o.material && o.material !== matSombra) { o.material.map?.dispose(); o.material.dispose(); } }); };
+  // e: { piezas: [{ id, i, s, x, z, y, r }], marco: { x, z, r }, mesas: [[x, z]…], paleta, texto }. Solo rehace lo que cambió; mover es gratis.
   function pinta(e) {
-    const L = e.mesa ? lugares(MESAS.find(m => m.n === e.mesa)) : {}, P = PALETAS[e.paleta], quiere = new Map();
-    if (e.mesa) for (const [id, it] of e.puesto) quiere.set(id, [e.mesa, it, ['globos', 'cortina', 'torta'].includes(it) ? e.paleta : '', it === 'neon' ? e.texto : ''].join('|'));
-    for (const [id, g] of vivos) if (quiere.get(id) !== g.userData.k) { g.userData.viejo = g.userData.k?.split('|').slice(0, 2).join('|'); suelta(g); vivos.delete(id); quiere.has(id) && (quiere.get(id).startsWith(g.userData.viejo + '|') && (quiere['_' + id] = 1)); }
-    for (const [id, k] of quiere) if (!vivos.has(id)) { const g = new THREE.Group(), l = L[id], it = e.puesto.get(id); g.position.copy(l.mundo); g.rotation.y = l.rot; HACER[it](g, P, l, e.texto); apoyo(g, it, l); g.userData = { k, lugar: id }; if (!quiere['_' + id]) { g.userData.t0 = performance.now(); g.scale.setScalar(.001); } scene.add(g); vivos.set(id, g); }
+    const P = PALETAS[e.paleta], c = Math.cos(e.marco.r), s = Math.sin(e.marco.r), hay = new Set(e.piezas.map(p => p.id)), arco = e.piezas.find(p => p.i === 'arco'); luzN = null;
+    for (const [id, g] of vivos) if (!hay.has(id)) { suelta(g); vivos.delete(id); }
+    for (const p of e.piezas) {
+      const k = [p.i, p.s, ['globos', 'cortina', 'torta'].includes(p.i) ? e.paleta : '', p.i === 'neon' ? e.texto : '', p.i === 'mantel' ? e.mesas.join() : ''].join('|'); let g = vivos.get(p.id); const nuevo = !g;
+      if (!g || g.userData.k !== k) {
+        const de = g?.userData; if (g) suelta(g); g = new THREE.Group(); const l = { tipo: p.s === 'a' ? 'arco:' + p.i : p.i === 'arco' ? 'fondo' : TIPO[p.s] };
+        if (p.i === 'mantel') for (const [x, z] of e.mesas) { const h = new THREE.Group(); h.position.set(x, 0, z); h.rotation.y = Math.PI / 2; HACER.mantel(h, P, l); g.add(h); }
+        else { const h = p.s === 'w' ? new THREE.Group() : g; HACER[p.i](h, P, l, e.texto); if (h !== g) { h.position.set(.06, -1.36, 0); g.add(h); } }
+        apoyo(g, p.i, l); g.userData = { k, id: p.id, t0: nuevo ? performance.now() : de.t0 }; if (nuevo) g.scale.setScalar(.001); scene.add(g); vivos.set(p.id, g);
+      }
+      if (p.s === 'm') { g.position.set(e.marco.x + p.x * c + p.z * s, T + (e.piezas.some(q => q.i === 'mantel') ? .0095 : 0), e.marco.z - p.x * s + p.z * c); g.rotation.y = e.marco.r + p.r; }
+      else if (p.s === 't') { g.position.set(e.marco.x, 0, e.marco.z); g.rotation.y = e.marco.r; }
+      else if (p.s === 'a' && arco) { g.position.set(arco.x, 0, arco.z); g.rotation.y = arco.r; }
+      else { g.position.set(p.x, p.s === 'w' ? p.y : 0, p.z); g.rotation.y = p.r; }
+      if (p.i === 'neon') luzN = V(0, p.s === 'w' ? 0 : 1.4, .25).applyEuler(g.rotation).add(g.position);
+    }
   }
   function anima(t, quieto) {
     let act = false;
@@ -178,5 +177,5 @@ export function crearDecor(scene) {
     }
     return act;
   }
-  return { pinta, anima, vivos };
+  return { pinta, anima, vivos, neon: () => luzN };
 }
