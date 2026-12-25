@@ -45,7 +45,6 @@ button,input{font:inherit;color:inherit}
 .lg{display:block;width:84px;color:var(--hdr);transition:color .6s}
 .prog{position:fixed;left:0;right:0;top:0;height:2px;z-index:31;background:linear-gradient(90deg,var(--gold),var(--gold2));transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 .fab{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:9px;height:50px;padding:0 20px 0 8px;border-radius:99px;border:1px solid rgba(217,178,111,.55);background:rgba(23,20,15,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--cream);font-weight:500;font-size:14px;letter-spacing:.06em;box-shadow:0 12px 30px rgba(0,0,0,.4);cursor:pointer;transform:translateY(100px);transition:transform .5s cubic-bezier(.2,1.3,.4,1)}
-.fab.on{transform:none}
 .fab .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#17140f}
 .fab .ic svg{width:18px;height:18px}
 
@@ -449,6 +448,7 @@ footer small{display:block;margin-top:12px;opacity:.7}
 .b2{right:-1%;bottom:-7%;width:88px;height:88px}
 .b2 span{font-size:15px}
 .hint{gap:4px}
+.hcta{position:relative;z-index:3;display:flex;gap:10px;margin-bottom:12px}.hcta .btn{height:48px;padding:0 22px;font-size:15px;text-decoration:none}.hcta .btn{justify-content:center}@media(min-width:900px) and (max-height:840px){.hin .sub{display:none}}@media(min-width:900px){.hcta{position:absolute;right:max(6vw,calc(50% - 560px));top:50%;flex-direction:column;margin:0}.hcta .btn{min-width:190px}}.hcta .lleno{background:var(--gold);color:#17140f;border-color:var(--gold)}
 @media(min-width:900px){.b1{top:4%;left:-6%}#hb{width:min(36vw,520px)}.hin h1{font-size:clamp(64px,7vw,112px)}.b2{width:104px;height:104px}.b2 span{font-size:18px}}
 /* ver de cerca: plato arriba (se separa solo), datos abajo */
 .sh-stage{left:0;right:0;width:auto;top:calc(max(12px,env(safe-area-inset-top)) + 50px);height:50svh;transform:none;display:grid;place-items:center}
@@ -581,23 +581,29 @@ footer small{display:block;margin-top:12px;opacity:.7}
 /* ---------- v12: Carta arriba, selector nuevo, centrado ---------- */
 .fab{right:auto;left:14px;top:max(12px,env(safe-area-inset-top));bottom:auto;height:42px;padding:0 16px 0 5px;font-size:13px;transform:translateY(-90px)}
 .fab .ic{width:32px;height:32px}
+.fab.rsv{left:117px;padding:0 15px;text-decoration:none}
 .fab.on{transform:none}
 .top{padding-left:16px}
 .ctl{left:14px;right:14px;bottom:max(14px,calc(env(safe-area-inset-bottom) + 8px));justify-content:center}
-.tbs{display:flex;gap:2px;max-width:100%;min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none;padding:8px 10px 6px;border-radius:22px;background:color-mix(in srgb,var(--bgc,#000) 55%,rgba(0,0,0,.35));border:1px solid color-mix(in srgb,var(--acc) 26%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 30px rgba(0,0,0,.3);scroll-snap-type:x proximity}
+/* selector: todas las fotos en el mismo círculo. .foto = recorte sin fondo (cabe completo) · .ph = foto normal (llena el círculo) */
+.tbs{display:flex;gap:0;max-width:100%;min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none;padding:9px 10px 8px;border-radius:26px;background:color-mix(in srgb,var(--bgc,#000) 62%,rgba(0,0,0,.4));border:1px solid color-mix(in srgb,var(--acc) 22%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 30px rgba(0,0,0,.3);scroll-snap-type:x proximity}
 .tbs::-webkit-scrollbar{display:none}
-.tbs button,.tbs button.on{all:unset;flex:0 0 auto;width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;scroll-snap-align:center;position:relative;transform:none;border:0;background:none}
-.tbs .tv{width:52px;height:40px;display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s,filter .3s;opacity:.5;filter:saturate(.5)}
-.tbs .tv>*{width:64px;max-width:none;height:auto;pointer-events:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))}
-.tbs .tv .foto,.tbs .tv .ph{width:46px}
-.tbs .tn{font:500 9.5px/1.15 var(--f-body);letter-spacing:.02em;color:var(--fg);opacity:.45;text-align:center;max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .3s,color .3s}
-.tbs button.on .tv{opacity:1;filter:none;transform:translateY(-3px) scale(1.16)}
+.tbs button,.tbs button.on{all:unset;box-sizing:border-box;flex:0 0 auto;width:68px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;scroll-snap-align:center;position:relative;transform:none}
+.tbs .tv{position:relative;width:50px;height:50px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--acc) 34%,transparent),rgba(0,0,0,.28) 78%);box-shadow:0 0 0 1px color-mix(in srgb,var(--fg) 16%,transparent);transition:box-shadow .3s,transform .35s cubic-bezier(.2,1.4,.4,1)}
+.tbs .tv>*{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);width:58px;max-width:none;height:auto;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.tbs .tv .foto{width:44px;height:44px;object-fit:contain;transform:translate(-50%,-50%)}
+.tbs .tv .ph{width:100%;height:100%;object-fit:cover;filter:none;transform:translate(-50%,-50%)}
+.tbs .tn{font:500 11px/1.15 var(--f-body);color:var(--fg);opacity:.72;text-align:center;width:100%;height:2.3em;padding:0 1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;transition:opacity .3s,color .3s}
+.tbs button.on .tv{box-shadow:0 0 0 2px var(--acc),0 0 0 4px color-mix(in srgb,var(--bgc,#000) 80%,#000),0 6px 14px rgba(0,0,0,.4);transform:scale(1.06)}
 .tbs button.on .tn{opacity:1;color:var(--acc)}
-.tbs button::after{content:"";position:absolute;left:50%;bottom:-5px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--acc);transform:scaleX(0);transition:transform .35s}
-.tbs button.on::after{transform:none}
+.tbs button:focus-visible .tv{outline:2px solid var(--fg);outline-offset:3px}
 .ctl .prv,.ctl .nxt{flex:0 0 auto}
-@media(max-width:759px){.info,.sel.r .info{bottom:auto}}
-@media(min-width:760px){.ctl{bottom:22px}.tbs button,.tbs button.on{width:78px}.tbs .tv{width:66px;height:50px}.tbs .tv>*{width:80px}.tbs .tn{font-size:10.5px;max-width:76px}.info{transform:translateY(-50%)}}
+@media(max-width:759px){.info,.sel.r .info{bottom:auto}
+@media(max-height:700px){.tbs{padding:7px 8px 6px}.tbs .tv{width:44px;height:44px}.tbs .tv>*{width:51px}.tbs .tv .foto{width:39px;height:39px}.tbs .tn{height:1.2em;-webkit-line-clamp:1;font-size:10.5px}.swh{bottom:calc(100% + 6px);padding:4px 12px 4px 7px}}
+/* rueda lateral: el medio círculo sale del borde de la pantalla y los platos giran por él */
+.sel.rd .ring{display:block;color:var(--acc);-webkit-mask:linear-gradient(#000 60%,rgba(0,0,0,.28) 70%);mask:linear-gradient(#000 60%,rgba(0,0,0,.28) 70%)}.sel.rd .ring .base{stroke-opacity:.95;stroke-width:1.8;filter:drop-shadow(0 0 7px var(--acc))}.sel.rd .sarch{display:none}
+.sel.rd.r .info{text-align:right}.sel.rd.r .info .k{flex-direction:row-reverse}}
+@media(min-width:760px){.ctl{bottom:22px}.tbs{gap:8px}.tbs button,.tbs button.on{width:86px}.tbs .tv{width:60px;height:60px}.tbs .tv>*{width:70px}.tbs .tv .foto{width:53px;height:53px}.tbs .tn{font-size:12.5px}.info{transform:translateY(-50%)}}
 
 /* v12: cada sección cabe en una pantalla */
 @media(max-width:899px){
@@ -641,7 +647,7 @@ footer small{display:block;margin-top:12px;opacity:.7}
 </svg>
 <div class="amb" aria-hidden="true"></div>
 <div class="prog" id="prog" aria-hidden="true"></div>
-<header class="top"><a class="lg" href="#inicio" aria-label="180° Café · Cocina · Momentos, inicio"><svg class="logo" viewBox="0 0 300 170"><use href="#lg"/></svg></a></header>
+<header class="top"><a class="lg" href="#inicio" data-go="inicio" aria-label="180° Café · Cocina · Momentos, inicio"><svg class="logo" viewBox="0 0 300 170"><use href="#lg"/></svg></a></header>
 
 <section class="hs" id="inicio"><div class="hin">
   <div class="hglow" aria-hidden="true"></div>
@@ -657,6 +663,7 @@ footer small{display:block;margin-top:12px;opacity:.7}
     <div class="bdg b2" id="b2"><svg class="ring" viewBox="0 0 100 100"><defs><path id="rp" d="M50 50 m-43 0 a43 43 0 1 1 86 0 a43 43 0 1 1 -86 0"/></defs><text><textPath href="#rp" id="b2r">PRECIO HOY · PRECIO HOY · PRECIO HOY ·</textPath></text></svg><span id="b2t"></span></div>
   </div></div>
   <div class="hx" id="hx"><span class="k">La de la casa</span><h2>Hamburguesa <em>180</em></h2><p>Carne a la parrilla, cheddar fundido, tocineta crocante y lechuga en pan brioche con ajonjolí.</p><div class="row"><span class="pp" id="hxp"></span><button class="btn" type="button" id="hxv"><i>↗</i>Ver de cerca</button></div></div>
+  <div class="hcta"><button class="btn lleno" type="button" data-go="favoritos">Ver la carta</button><a class="btn" href="reservas/">Reservar mesa</a></div>
   <div class="hint">Baja para abrirla<i></i></div>
 </div></section>
 
@@ -670,12 +677,13 @@ footer small{display:block;margin-top:12px;opacity:.7}
   <p class="vsub">Elige tu momento y te armamos la combinación.</p>
   <div class="mom" id="mom" role="tablist" aria-label="Momentos"></div>
   <div class="mst" id="mst" aria-live="polite"></div>
-  <div class="gos"><a href="#favoritos" data-go="favoritos">Volver a los favoritos</a><a href="#juego" data-go="juego">Jugar: Arma la 180</a></div>
+  <div class="gos"><a href="reservas/">Reservar mesa</a><a href="#favoritos" data-go="favoritos">Volver a los favoritos</a><a href="#juego" data-go="juego">Jugar: Arma la 180</a></div>
   <dl class="dat"><div><dt>Dirección</dt><dd>Por confirmar</dd></div><div><dt>Horario</dt><dd>Por confirmar</dd></div><div><dt>Instagram</dt><dd>Por confirmar</dd></div></dl>
 </section>
 <footer><svg class="logo" viewBox="0 0 300 170" aria-hidden="true"><use href="#lg"/></svg><small>Prototipo: productos, precios y descripciones de muestra hasta tener la carta real.</small></footer>
 
 <button class="fab" id="fab" type="button" aria-haspopup="dialog"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></span>Carta</button>
+<a class="fab rsv" id="rsv" href="reservas/">Reservar</a>
 
 <div class="nav" id="nav" hidden role="dialog" aria-modal="true" aria-label="Carta">
   <svg class="logo wm" viewBox="0 0 300 170" aria-hidden="true"><use href="#lg"/></svg>
@@ -728,12 +736,12 @@ const ARCH = '<path d="M8 156 A142 142 0 0 1 292 156" pathLength="1"/>';
 const T = {
   inicio:    { bg: '#17140f', fg: '#f4ead9' },
   favoritos: { bg: '#211a12', fg: '#f4ead9', acc: '#d9b26f', st: 'brush', fall: ['star', 'star', 'sesame'], mode: 'dial', dood: ['star', 'bun', 'cup', 'cherry'] },
-  picar:     { bg: '#4a2913', fg: '#f7ecdc', acc: '#f4b860', st: 'drip', fall: ['nacho', 'chili', 'nacho'], mode: 'dial', dood: ['nacho', 'chili', 'drop'] },
+  picar:     { bg: '#4a2913', fg: '#f7ecdc', acc: '#f4b860', st: 'drip', fall: ['nacho', 'chili', 'nacho'], rueda: 1, mode: 'dial', dood: ['nacho', 'chili', 'drop'] },
   sanduches: { bg: '#431b1a', fg: '#f6ebdc', acc: '#e2b46b', st: 'brush', fall: ['sesame', 'tomato', 'leaf', 'sesame'], mode: 'dialL', dood: ['bun', 'slice', 'leaf'] },
-  platos:    { bg: '#2e3015', fg: '#f4efdc', acc: '#dcc06c', st: 'circle', fall: ['leaf', 'pepper', 'tomato'], mode: 'dial', dood: ['leaf', 'fork', 'slice'] },
+  platos:    { bg: '#2e3015', fg: '#f4efdc', acc: '#dcc06c', st: 'circle', fall: ['leaf', 'pepper', 'tomato'], rueda: 1, mode: 'dial', dood: ['leaf', 'fork', 'slice'] },
   cafe:      { bg: '#2c1c12', fg: '#f4e6d2', acc: '#d6a26a', st: 'wave', p2: '#4a3324', fall: ['bean'], mode: 'dial', dood: ['bean', 'cup'] },
   bebidas:   { bg: '#123a37', fg: '#eef5f0', acc: '#e8c77e', st: 'bubbles', p2: '#1f5a54', fall: ['ice', 'lemon'], mode: 'diag', dood: ['ice', 'lemon', 'drop'] },
-  postres:   { bg: '#4b1d33', fg: '#f9ebe7', acc: '#f0b9a4', st: 'sprinkle', fall: ['cherry', 'star'], mode: 'dialL', dood: ['cherry', 'star', 'drop'] },
+  postres:   { bg: '#4b1d33', fg: '#f9ebe7', acc: '#f0b9a4', st: 'sprinkle', fall: ['cherry', 'star'], rueda: 1, mode: 'dialL', dood: ['cherry', 'star', 'drop'] },
   juego:     { bg: '#15120e', fg: '#f4ead9' },
   quiz:      { bg: '#1a1611', fg: '#f4ead9' },
   vis:       { bg: '#100d0a', fg: '#f4ead9' }
@@ -822,7 +830,7 @@ const ING = [ // b = caja de la capa dentro de la foto [x, y, ancho, alto] en an
 const ZI = [5, 4, 2, 3, 1];
 hb.style.aspectRatio = `1 / ${HR}`;
 hb.innerHTML = '<div class="gsh"></div>' + ING.map((l, i) => `<div class="ing" style="left:${l.b[0] * 100}%;top:${(l.b[1] / HR * 100).toFixed(2)}%;width:${l.b[2] * 100}%;z-index:${ZI[i]}"><div class="br"><img src="img/hb2/${l.f}.webp" alt="" decoding="async"><span class="hlb ${i % 2 ? 'l' : 'r'}"><b>${l.n}</b><small>${l.k} KCAL</small></span></div></div>`).join('') +
-  `<img class="real" src="${HB.foto}" alt="" decoding="async">`;
+  `<img class="real" src="${HB.foto}" alt="" decoding="sync">`;
 const hly = [...hb.querySelectorAll('.ing')], hlb = [...hb.querySelectorAll('.hlb')], hreal = hb.querySelector('.real');
 g.set(hlb, { yPercent: -50 });
 const EXH = ING[ING.length - 1].e + ING[ING.length - 1].b[3];
@@ -862,8 +870,9 @@ function nextWord() {
 }
 if (!rm) new IntersectionObserver(es => es.forEach(e => { clearInterval(wTimer); if (e.isIntersecting) wTimer = setInterval(nextWord, 2400); })).observe(document.getElementById('ht'));
 
+let exTl = null;
 if (!rm) {
-  const intro = g.timeline({ defaults: { ease: 'expo.out' }, onComplete: () => { buildEx(); ScrollTrigger.refresh(); } });
+  const intro = g.timeline({ defaults: { ease: 'expo.out', lazy: false }, onComplete: () => requestAnimationFrame(() => { buildEx(); ScrollTrigger.refresh(); }) }); // en el cuadro siguiente: si no, guardaba posiciones a medio entrar y la portada quedaba montada
   intro.from('.kick', { y: -16, opacity: 0, duration: .7 }, 0)
     .from('#ht .l1', { yPercent: 80, opacity: 0, duration: .9 }, .05)
     .from(hw, { yPercent: 50, opacity: 0, filter: 'blur(8px)', duration: 1 }, .2)
@@ -875,13 +884,14 @@ if (!rm) {
     .from('#b1', { y: 10, opacity: 0, duration: .7 }, 1.1)
     .from('#b2', { scale: .6, opacity: 0, duration: .8 }, 1.25)
     .from(parts.map(p => p.el), { scale: 0, opacity: 0, duration: .6, stagger: .03 }, .9)
-    .from('.hint', { opacity: 0, duration: .5 }, 1.4);
+    .from('.hint,.hcta', { opacity: 0, duration: .5 }, 1.2);
   // si la persona baja antes de que termine la entrada, se salta al final (antes el scroll no respondía)
   ['wheel', 'touchstart', 'keydown', 'scroll'].forEach(ev => addEventListener(ev, () => intro.progress(1), { once: true, passive: true }));
   function buildEx() {
-    const ex = g.timeline({ defaults: { ease: 'power2.inOut' }, scrollTrigger: { trigger: '.hs', start: 'top top', end: 'bottom bottom', scrub: .35, invalidateOnRefresh: true, onUpdate: s => hx.classList.toggle('on', s.progress > .85) } });
-    ex.to('#ht,.kick', { yPercent: -50, opacity: 0, duration: .6 }, 0)
+    exTl = g.timeline({ defaults: { ease: 'power2.inOut', lazy: false }, scrollTrigger: { trigger: '.hs', start: 'top top', end: 'bottom bottom', scrub: .35, invalidateOnRefresh: true, onUpdate: s => hx.classList.toggle('on', s.progress > .85) } });
+    exTl.to('#ht,.kick', { yPercent: -50, opacity: 0, duration: .6 }, 0)
       .to('.sub,.hint', { opacity: 0, duration: .3 }, 0)
+      .to('.hcta', { autoAlpha: 0, y: 14, duration: .3 }, 0)
       .to('#b1,#b2', { scale: .6, opacity: 0, duration: .35 }, 0)
       .to(harchEl, { opacity: .2, duration: .6 }, 0)
       .set(hly, { opacity: 1 }, .3)
@@ -904,6 +914,9 @@ if (!rm) {
       .fromTo('#hx > *', { y: 18 }, { y: 0, duration: .5, stagger: .07 }, 3.05)
       .to('#b1', { scale: 1, opacity: 1, duration: .4 }, 3.4)
       .to({}, { duration: .4 });
+    // las posiciones de partida se toman siempre con la portada en reposo, aunque la página ya esté más abajo
+    const calca = () => exTl.progress(1, true).progress(0, true).progress(exTl.scrollTrigger.progress); calca();
+    ScrollTrigger.addEventListener('refreshInit', () => { const w = exTl.scrollTrigger.getTween(); if (w) w.kill(); exTl.progress(0, true); }); ScrollTrigger.addEventListener('refresh', calca);
   }
 } else { g.set(hly, { opacity: 0 }); }
 document.getElementById('hxv').addEventListener('click', () => openSheet(HB, P.filter(p => p.top), hreal));
@@ -925,7 +938,7 @@ const SEL = CATS.map((c, ci) => {
   const its = c.id === 'favoritos' ? P.filter(p => p.top) : P.filter(p => p.cat === c.id).sort((a, b) => (b.top || 0) - (a.top || 0));
   const th = T[c.id];
   const sec = document.createElement('section');
-  sec.className = 'sel' + (th.mode === 'dialL' ? ' r' : ''); sec.id = c.id;
+  sec.className = 'sel' + (th.mode === 'dialL' ? ' r' : '') + (th.rueda ? ' rd' : ''); sec.id = c.id;
   sec.style.cssText = `--fg:${th.fg};--acc:${th.acc}`;
   sec.setAttribute('aria-label', c.n);
   sec.innerHTML = `<div class="dood" aria-hidden="true"></div>${LOGO('wm')}<div class="ghost" aria-hidden="true">${esc(c.w)}</div>
@@ -962,23 +975,26 @@ function layout() {
   L = { W, H, D, mob: mb, ay: H * .5, R: R0, step: mb ? 40 : 34 };
   SEL.forEach(s => {
     const right = mb ? W * .71 : Math.min(W * .68, W / 2 + 300), left = mb ? W * .29 : Math.max(W * .32, W / 2 - 300);
+    s.lado = s.mode === 'dialL' ? -1 : 1; s.rd = mb && !!s.th.rueda; s.R = s.rd ? Math.min(W * .62, H * .3) : R0; s.step = s.rd ? (H < 720 ? 80 : 64) : L.step;
     s.ax = mb ? W * .5 : s.mode === 'dialL' ? left : right;
+
     // centrar en el espacio libre: entre la barra de arriba y el selector de abajo
     const top = 64, bot = H - (s.ctl ? s.ctl.offsetHeight + 22 : 90);
     if (mb) { // plato + texto como un solo bloque centrado
       const dh = D * .92, gap = 14, ih = s.info.offsetHeight || 150, y0 = top + Math.max(0, (bot - top - (dh + gap + ih)) / 2);
       s.ay = y0 + dh / 2; s.info.style.top = (y0 + dh + gap) + 'px'; s.info.style.bottom = 'auto';
     } else { s.ay = (top + bot) / 2; s.info.style.top = s.ay + 'px'; s.info.style.bottom = ''; }
+    if (s.rd) { s.R = Math.min(W * .62, s.ay - 64); s.ax = W / 2 + s.lado * Math.min(0, W * .52 - s.R); } // la rueda nunca sube hasta el logo
     L.ay = s.ay;
     s.sec.style.setProperty('--ax', s.ax + 'px');
-    s.cx = s.mode === 'dial' ? s.ax + R0 : s.ax - R0;
+    s.cx = s.ax + s.lado * s.R;
     if (s.ring) {
-      const S = R0 + 46;
+      const S = s.R + 46;
       Object.assign(s.ring.style, { width: 2 * S + 'px', height: 2 * S + 'px', transform: `translate(${s.cx - S}px,${s.ay - S}px)` });
       s.ring.setAttribute('viewBox', `${-S} ${-S} ${2 * S} ${2 * S}`);
-      s.ring.querySelector('.base').setAttribute('r', R0);
+      s.ring.querySelector('.base').setAttribute('r', s.R);
       let t = '';
-      for (let a = 0; a < 360; a += L.step / 4) { const big = Math.abs((a / L.step) - Math.round(a / L.step)) < .01, r1 = R0 + 8, r2 = R0 + (big ? 20 : 12), c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180); t += `<line class="tk${big ? ' b' : ''}" x1="${(r1 * c).toFixed(1)}" y1="${(r1 * si).toFixed(1)}" x2="${(r2 * c).toFixed(1)}" y2="${(r2 * si).toFixed(1)}"/>`; }
+      for (let a = 0; a < 360; a += s.step / 4) { const big = Math.abs((a / s.step) - Math.round(a / s.step)) < .01, r1 = s.R + 8, r2 = s.R + (big ? 20 : 12), c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180); t += `<line class="tk${big ? ' b' : ''}" x1="${(r1 * c).toFixed(1)}" y1="${(r1 * si).toFixed(1)}" x2="${(r2 * c).toFixed(1)}" y2="${(r2 * si).toFixed(1)}"/>`; }
       s.ring.querySelector('.tks').innerHTML = t;
     }
     if (s.rail) s.rail.style.top = (s.ay + D * .42) + 'px';
@@ -1011,13 +1027,19 @@ function pattern(s, W, H, D, mb) {
 function place(s, d) {
   const { R, D, step, W, mob: mb } = L, ay = s.ay ?? L.ay, ad = Math.abs(d), ax = s.ax;
   let x, y, sc, op, rot = '', z = 10 - Math.round(ad * 3), bl = 0;
-  if (s.mode === 'dial' || s.mode === 'dialL') { // el plato recorre el arco, como una bandeja que gira
+  if (s.rd) { // rueda lateral: el siguiente sube desde abajo por el borde; si se arrastra de lado (hk) el plato sigue al dedo
+    const t = Math.max(-150, Math.min(150, d * s.step)) * Math.PI / 180, k = s.hk || 0, e = Math.min(ad, 1), m = Math.max(0, ad - 1);
+    x = s.cx - s.lado * s.R * Math.cos(t); y = ay + s.R * Math.sin(t);
+    x += (ax + d * W * .8 - x) * k; y += (ay - y) * k;
+    sc = 1 - e * ((L.H < 720 ? .64 : .56) - .3 * k) - m * .1; op = Math.max(0, 1 - e * (d > 0 ? .15 : L.H < 720 ? 1.2 : .45) - m * 1.4);
+    rot = `rotate(${(d * -26 * s.lado * (1 - k)).toFixed(1)}deg)`;
+  } else if (s.mode === 'dial' || s.mode === 'dialL') { // el plato recorre el arco, como una bandeja que gira
     const a = (s.mode === 'dial' ? 180 - d * step : d * step) * Math.PI / 180;
-    if (mb) { const t = d * step * Math.PI / 180 * (s.mode === 'dial' ? 1 : -1); x = ax + R * Math.sin(t); y = ay - R * (1 - Math.cos(t)); }
+    if (mb) { const t = d * step * Math.PI / 180; x = ax + R * Math.sin(t); y = ay - R * (1 - Math.cos(t)); }
     else { x = s.cx + R * Math.cos(a); y = ay + R * Math.sin(a); }
     sc = ad <= 1 ? 1 - ad * .5 : .5 - (ad - 1) * .16;
     op = ad <= 1 ? 1 - ad * .82 : Math.max(0, .18 - (ad - 1) * .3);
-    rot = `rotate(${(-d * 18 * (s.mode === 'dial' ? 1 : -1)).toFixed(1)}deg)`;
+    rot = `rotate(${(-d * 18 * (s.mode === 'dial' || mb ? 1 : -1)).toFixed(1)}deg)`;
   } else if (s.mode === 'diag') { // diagonal: el siguiente espera atrás, arriba a la derecha y desenfocado
     x = ax + d * (mb ? W * .36 : W * .2); y = ay - d * (mb ? D * .66 : D * .5);
     sc = d >= 0 ? 1 - Math.min(d, 2) * .3 : 1 - d * .25; op = d >= 0 ? Math.max(0, 1 - d * .42) : Math.max(0, 1 + d * 1.8);
@@ -1034,7 +1056,7 @@ function place(s, d) {
 }
 function render(s, force) {
   const { D } = L, p = s.p;
-  if (s.ring) s.ring.querySelector('.tks').setAttribute('transform', `rotate(${((s.mode === 'dial' ? 1 : -1) * p * L.step).toFixed(2)})`);
+  if (s.ring) s.ring.querySelector('.tks').setAttribute('transform', `rotate(${((s.rd ? s.lado : s.mode === 'dial' && !L.mob ? 1 : -1) * p * s.step).toFixed(2)})`);
   s.slots.forEach((b, i) => {
     const d = i - p;
     if (Math.abs(d) > 2.3) { b.style.visibility = 'hidden'; return; }
@@ -1046,6 +1068,7 @@ function render(s, force) {
     b.style.zIndex = q.z;
     b.tabIndex = Math.abs(d) < .5 ? 0 : -1;
   });
+  s.info.style.opacity = s.rd ? Math.max(.08, 1 - Math.abs(p - Math.round(p)) * 2.6 * (1 - (s.hk || 0))).toFixed(2) : ''; // el texto cede mientras el plato pasa por delante
   if (s.pat) s.pat.style.setProperty('--p', (p - (s.n - 1) / 2).toFixed(3));
   s.bar.style.transform = `scaleX(${s.n > 1 ? (p / (s.n - 1)).toFixed(3) : 1})`;
   const idx = Math.max(0, Math.min(s.n - 1, Math.round(p)));
@@ -1083,12 +1106,12 @@ SEL.forEach(s => {
   s.st = ScrollTrigger.create({
     trigger: s.sec, pin: true, start: 'top top', end: () => '+=' + Math.round(U * innerHeight * PER),
     snap: rm ? false : { snapTo: v => snaps.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a), duration: { min: .15, max: .45 }, delay: .05, ease: 'power2.inOut' },
-    onUpdate: self => { s.tp = Math.max(0, Math.min(s.n - 1, self.progress * U - LEAD)); },
+    onUpdate: self => { if (!s.mano) s.tp = Math.max(0, Math.min(s.n - 1, self.progress * U - LEAD)); },
     onToggle: self => { if (self.isActive) setBg(s.c.id); }
   });
-  s.goTo = (i, smooth) => scrollTo({ top: s.st.start + (s.st.end - s.st.start) * (i + LEAD) / U + 1, behavior: smooth ? 'smooth' : 'auto' });
+  s.goTo = (i, smooth) => scrollTo({ top: s.st.start + (s.st.end - s.st.start) * (i + LEAD) / U + 1, behavior: smooth ? 'smooth' : 'instant' });
   const tbs = document.createElement('div'); tbs.className = 'tbs';
-  tbs.innerHTML = s.its.map((p, k) => `<button type="button" data-k="${k}" aria-label="${esc(p.n)}"><span class="tv">${thumb(p)}</span><span class="tn">${esc(p.n.split(' ').slice(0, 2).join(' '))}</span></button>`).join('');
+  tbs.innerHTML = s.its.map((p, k) => `<button type="button" data-k="${k}" aria-label="${esc(p.n)}"><span class="tv">${thumb(p)}</span><span class="tn">${esc(p.n)}</span></button>`).join('');
   s.ctl = s.nxt.parentNode;
   const hn = document.createElement('div'); hn.className = 'swh'; hn.setAttribute('aria-hidden', 'true');
   hn.innerHTML = `<span class="hand"><i></i></span><b>${matchMedia('(pointer:coarse)').matches ? 'Desliza hacia arriba o de lado' : 'Usa la rueda del mouse o las flechas'}</b>`;
@@ -1106,7 +1129,9 @@ SEL.forEach(s => {
     else s.goTo(i, true);
   });
 });
-g.ticker.add(() => SEL.forEach(s => { const d = s.tp - s.p; if (Math.abs(d) > .0005) { s.p += d * (rm ? 1 : .2); render(s); } }));
+g.ticker.add(() => SEL.forEach(s => {
+  if (s.rd) { const q = s.mano ? (s.hz ? 1 : 0) : Math.abs(s.tp - s.p) < .02 ? 0 : s.hk || 0, h = (s.hk || 0) + (q - (s.hk || 0)) * .18; if (Math.abs(h - (s.hk || 0)) > .0008) { s.hk = h; render(s); } else s.hk = q; }
+  if (s.mano) return; const d = s.tp - s.p; if (Math.abs(d) > .0005) { s.p += d * (rm ? 1 : .2); render(s); } }));
 
 const FLOP = [[5, 13, 44], [94, 16, 34], [97, 50, 52], [3, 38, 30], [95, 76, 38]]; // x%, y%, tamaño: siempre en los bordes
 SEL.forEach(s => {
@@ -1412,10 +1437,18 @@ layout();
 const fab = document.getElementById('fab'), nav = document.getElementById('nav'), q = document.getElementById('q'), grid = document.getElementById('grid'), res = document.getElementById('res');
 const minP = s => Math.min(...s.its.map(p => p.promo ? p.promo.p : p.p));
 grid.innerHTML = SEL.map(s => `<a class="cr" href="#${s.c.id}" data-go="${s.c.id}" style="--c:${s.th.bg}"><span class="th">${thumb(s.its[0])}</span><span><b>${esc(s.c.n)}</b><small>${s.n} platos · desde ${C.fmt(minP(s))}</small></span><span class="ar">›</span></a>`).join('') +
+  `<p class="gh2">Para venir</p><a class="cr" href="reservas/" style="--c:#3a2d1e"><span class="th"><img class="foto" src="reservas/img/mini_arco.webp" alt=""></span><span><b>Reservar mesa</b><small>Mira el lugar en 3D y decora tu celebración</small></span><span class="ar">›</span></a>` +
   `<p class="gh2">Para jugar</p>` +
   `<a class="cr" href="#juego" data-go="juego" style="--c:#3a2d1e"><span class="th"><img class="foto" src="${HB.foto}" alt=""></span><span><b>Arma la 180</b><small>5 niveles: toca para soltar</small></span><span class="ar">›</span></a>` +
   `<a class="cr" href="#quiz" data-go="quiz" style="--c:#3a2d1e"><span class="th">${thumb(P.find(p => p.id === 'nachos'))}</span><span><b>Match de antojos</b><small>Desliza y te armamos tu combo</small></span><span class="ar">›</span></a>`;
-const goCat = id => { if (id === 'inicio') return scrollTo({ top: 0 }); if (id === 'juego' || id === 'quiz') return document.getElementById(id).scrollIntoView(); const s = SEL.find(x => x.c.id === id); if (s) s.goTo(0, false); };
+const quieto = () => ScrollTrigger.getAll().forEach(t => { const w = t.getTween && t.getTween(true); if (w) w.kill(); }); // corta el imán de la sección que se deja
+function irInicio() {
+  const hs = document.getElementById('inicio'); quieto(); scrollTo({ top: 0, behavior: 'instant' }); ScrollTrigger.update();
+  if (exTl) { const w = exTl.scrollTrigger.getTween(); if (w) w.progress(1); exTl.progress(0); } hx.classList.remove('on'); setBg('inicio'); history.replaceState(null, '', location.pathname + location.search);
+  let n = 0; const fija = () => { if (scrollY > 0 && !touching) scrollTo({ top: 0, behavior: 'instant' }); if (++n < 12) requestAnimationFrame(fija); }; fija(); // por si venía con impulso
+  if (!rm) g.fromTo(hs, { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power1.out', clearProps: 'opacity' });
+}
+const goCat = id => { if (id === 'inicio') return irInicio(); quieto(); if (id === 'juego' || id === 'quiz') return document.getElementById(id).scrollIntoView(); const s = SEL.find(x => x.c.id === id); if (s) s.goTo(0, false); };
 const closeNav = () => { nav.hidden = true; root.classList.remove('lock'); fab.focus(); };
 fab.addEventListener('click', () => {
   nav.hidden = false; root.classList.add('lock'); q.value = ''; search('');
@@ -1448,7 +1481,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !nav.hidde
 document.querySelectorAll('#menu > section').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: self => { if (self.isActive) setBg(el.id); } }));
 ScrollTrigger.create({ trigger: '#visita', start: 'top 55%', end: 'max', onToggle: self => { if (self.isActive) setBg('vis'); } });
 ScrollTrigger.create({ trigger: '.hs', start: 'top top', end: 'bottom 55%', onToggle: self => { if (self.isActive) setBg('inicio'); } });
-ScrollTrigger.create({ trigger: '#menu', start: 'top 75%', end: 'max', onToggle: self => fab.classList.toggle('on', self.isActive) });
+ScrollTrigger.create({ trigger: '#menu', start: 'top 75%', end: 'max', onToggle: self => { fab.classList.toggle('on', self.isActive); document.getElementById('rsv').classList.toggle('on', self.isActive); } });
 LATE.forEach(f => f());
 
 /* ---------- gestos: un plato por deslizamiento (vertical o de lado) ---------- */
@@ -1472,31 +1505,41 @@ SEL.forEach(s => {
   ScrollTrigger.create({ trigger: s.sec, start: () => s.st.start, end: () => s.st.end, onEnter: self => { if (Math.abs(self.getVelocity()) > 900) brake(); showHint(s); }, onEnterBack: self => { if (Math.abs(self.getVelocity()) > 900) brake(); } });
 });
 let gx = null;
+// cuánto se corre el plato en pantalla al pasar al siguiente: así va pegado al dedo
+const pasoPx = s => { if (s.rd) return innerWidth * .8; const a = place(s, 0), b = place(s, 1), c = place(s, .5); return Math.max(innerWidth * .42, Math.min(innerWidth * .95, Math.max(Math.abs(b.x - a.x), Math.abs(c.x - a.x) * 2) || innerWidth * .62)); };
 addEventListener('touchstart', e => {
-  touching = true; gx = null;
+  touching = true; if (gx && gx.mode && gx.mode !== 'free') suelta(0); gx = null;
   if (e.touches.length !== 1 || overlay() || e.target.closest('.tbs')) return;
   const s = actSel(); if (!s) return;
-  gx = { s, x: e.touches[0].clientX, y: e.touches[0].clientY, mode: '' };
+  gx = { s, x: e.touches[0].clientX, y: e.touches[0].clientY, mode: '', v: 0 };
 }, { passive: true });
 addEventListener('touchmove', e => {
   if (!gx) return;
   const t = e.touches[0], dx = t.clientX - gx.x, dy = t.clientY - gx.y, s = gx.s;
   if (!gx.mode) {
+    if (Math.hypot(dx, dy) < 5) { if (e.cancelable) e.preventDefault(); return; }
     const hz = Math.abs(dx) > Math.abs(dy), dir = hz ? (dx < 0 ? 1 : -1) : (dy < 0 ? 1 : -1);
-    const edge = atEdge(s, dir);
-    gx.mode = hz ? 'h' : edge ? 'free' : 'v';
+    gx.mode = hz ? 'h' : atEdge(s, dir) ? 'free' : 'v';
+    if (gx.mode === 'free') return;
+    // se toma el plato donde esté, aunque venga en movimiento
+    quieto(); gx.i = Math.max(0, Math.min(s.n - 1, cur(s))); gx.p0 = s.p; gx.o = hz ? t.clientX : t.clientY; gx.u = gx.o; gx.t = e.timeStamp; gx.px = hz ? pasoPx(s) : s.rd ? s.R * s.step * Math.PI / 180 : innerHeight * .5; s.mano = true; s.hz = hz;
   }
   if (gx.mode === 'free') return; // en el primer/último plato el scroll sigue normal hacia la otra sección
   if (e.cancelable) e.preventDefault();
-  const d = gx.mode === 'h' ? -dx : -dy, lim = gx.mode === 'h' ? innerWidth : innerHeight;
-  s.tp = Math.max(0, Math.min(s.n - 1, cur(s) + Math.max(-.35, Math.min(.35, d / lim * .9)))); // el plato sigue un poco al dedo
+  const k = gx.mode === 'h' ? t.clientX : t.clientY, dt = Math.max(1, e.timeStamp - gx.t);
+  gx.v = gx.v * .6 + (gx.u - k) / dt * .4; gx.u = k; gx.t = e.timeStamp;
+  let q = gx.p0 + (gx.o - k) / gx.px; q = Math.max(gx.i - 1, Math.min(gx.i + 1, q));
+  if (q < 0) q *= .3; if (q > s.n - 1) q = s.n - 1 + (q - s.n + 1) * .3; // en los extremos cede un poco y vuelve
+  s.p = s.tp = q; render(s);
 }, { passive: false });
+function suelta(t) { // al soltar: sigue al plato que toca según qué tan lejos o qué tan rápido iba
+  const { s, i, v } = gx, d = s.p - i, r = t && t - gx.t > 120 ? 0 : v, n = Math.max(0, Math.min(s.n - 1, Math.abs(r) > .25 ? i + Math.sign(r) * (Math.sign(r) === Math.sign(d) || Math.abs(d) < .06 ? 1 : 0) : i + (Math.abs(d) > .2 ? Math.sign(d) : 0)));
+  s.mano = false; s.tgt = n; s.tgtT = performance.now(); if (n !== i) { hintDone(); s.goTo(n, false); } s.tp = n; gx = null;
+}
 const tEnd = e => {
   touching = e.touches && e.touches.length > 0;
   if (!gx || !gx.mode || gx.mode === 'free') { gx = null; return; }
-  const t = e.changedTouches[0], d = gx.mode === 'h' ? gx.x - t.clientX : gx.y - t.clientY;
-  if (Math.abs(d) > 34) stepSel(gx.s, d > 0 ? 1 : -1); else gx.s.tp = gx.s.idx;
-  gx = null;
+  suelta(e.timeStamp);
 };
 addEventListener('touchend', tEnd, { passive: true }); addEventListener('touchcancel', tEnd, { passive: true });
 // rueda / trackpad: un plato por gesto, ignorando la inercia
