@@ -8,13 +8,23 @@
 <meta name="claude:search" content="Prototipo de carta visual para 180° Café Cocina Momentos, pensada para celular y con estilo elegante: tonos oscuros con dorado y el arco iluminado del logo. La portada muestra la hamburguesa entera, que se abre por capas al bajar. Cada categoría cambia de plato con una animación distinta, tiene flechas y dos minijuegos (Arma la 180 y ¿Cuál cuesta más?). La ficha Ver de cerca cabe en una sola pantalla y el menú Carta trae buscador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2317140f%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Georgia%22 font-size=%2224%22 text-anchor=%22middle%22 fill=%22%23d9b26f%22%3E180%C2%B0%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/platos/hamburguesa-real.webp">
+<link rel="preload" as="image" href="img/platos/hamburguesa-real.webp" fetchpriority="high">
+<script>
+// ¿a dónde se llega? de vuelta desde las reservas o tras recargar: al mismo plato donde se iba. window.__va = { id, i } o { y }
+try { const S = sessionStorage, p = JSON.parse(S.getItem('180-pos') || 'null'), t = (performance.getEntriesByType('navigation')[0] || {}).type, v = S.getItem('180-ver'), h = location.hash.slice(1);
+  if (p && (v || h === 'favoritos' && S.getItem('180-ida') || t === 'reload' || t === 'back_forward')) window.__va = p; if ((v || h) && (!window.__va || window.__va.y === 0)) window.__va = { id: h || 'favoritos', i: 0 }; S.removeItem('180-ver'); S.removeItem('180-ida'); if (window.__va && window.__va.y !== 0) document.documentElement.classList.add('vuelve'); } catch (e) {}
+</script>
 <style>
 @property --bgc{syntax:'<color>';inherits:true;initial-value:#17140f}
 :root{color-scheme:dark;--gold:#d9b26f;--gold2:#f3d79a;--cream:#f4ead9;--mut:#b9ab97;--f-disp:'Bodoni Moda',Didot,Georgia,serif;--f-logo:'Bodoni Moda',Didot,serif;--f-body:'Jost','Futura',system-ui,sans-serif;--bgc:#17140f;--hdr:#f3d79a;transition:--bgc 1s ease}
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;background:var(--bgc)}
 html.lock,html.lock body{overflow:hidden}
+html{overscroll-behavior-x:none}/* deslizar de lado en el match no devuelve la página */
+.vuelve body>*{opacity:0}
+/* solo vive la sección que se ve y las vecinas: con todas activas el celular se quedaba sin memoria (en el match) y recargaba la página */
+.lejos{content-visibility:hidden}@supports not (content-visibility:hidden){.lejos,.lejos *{visibility:hidden!important}}
+@media(pointer:coarse){body::before{mix-blend-mode:normal!important;opacity:.045!important}}
 body{margin:0;color:var(--cream);font:16px/1.5 var(--f-body);font-weight:400;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .amb{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 70% 30%,rgba(255,220,160,.08),transparent 70%),radial-gradient(120% 70% at 50% 115%,rgba(0,0,0,.45),transparent 70%)}
 body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.14;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -1301,7 +1311,7 @@ layout();
   }), { threshold: .35 }).observe(gz);
   addEventListener('resize', () => { if (!run) { size(); resetTray(); } });
   size(); resetTray(); hud(); showStart();
-  g.ticker.add((time, dms) => { let rem = Math.min(.5, dms / 1000); while (rem > 0) { const d = Math.min(.033, rem); frame(d); rem -= d; } });
+  g.ticker.add((time, dms) => { if (sec.classList.contains('lejos')) return; let rem = Math.min(.5, dms / 1000); while (rem > 0) { const d = Math.min(.033, rem); frame(d); rem -= d; } });
   LATE.push(() => ScrollTrigger.create({ trigger: sec, start: 'top 60%', end: 'bottom 40%', onToggle: self => { if (self.isActive) setBg('juego'); } }));
   if (!rm) g.from(gz, { y: 60, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: sec, start: 'top 65%' } });
 }
@@ -1566,8 +1576,18 @@ addEventListener('keydown', e => {
 });
 if (/[?&]debug/.test(location.search)) window.__c = { SEL };
 // medir de nuevo cuando cargan fuentes e imágenes (evita pines corridos)
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
-addEventListener('load', () => { if (scrollY < innerHeight) scrollTo(0, 0); ScrollTrigger.refresh(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ScrollTrigger.refresh(); llega(); });
+// solo queda activa la sección visible y las que están por entrar
+document.fonts.ready.then(() => { const io = new IntersectionObserver(l => l.forEach(({ target: e, isIntersecting: si }) => { const lejos = e.classList.contains('lejos'); if (si === !lejos) return; if (!si && !e.classList.contains('sel')) e.style.minHeight = e.offsetHeight + 'px'; e.classList.toggle('lejos', !si); if (si) e.style.minHeight = ''; }), { rootMargin: '75% 0px' }); document.querySelectorAll('.hs, .sel, .game, .vis').forEach(e => io.observe(e)); });
+// llegar al plato donde se iba y recordarlo al salir
+let tocado = false; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(t => addEventListener(t, () => { tocado = true; }, { once: true, passive: true }));
+const llega = () => { const v = window.__va; if (!v || tocado) return; const s = v.id && SEL.find(x => x.c.id === v.id); if (s) { const i = Math.min(s.n - 1, v.i | 0); s.goTo(i, false); s.p = s.tp = i; render(s, true); setBg(s.c.id); } else if (v.id) goCat(v.id); else scrollTo({ top: v.y, behavior: 'instant' }); ScrollTrigger.update(); };
+const anota = () => { const s = actSel(), j = !s && [...document.querySelectorAll('.game')].find(e => Math.abs(e.getBoundingClientRect().top) < innerHeight * .5); try { sessionStorage.setItem('180-pos', JSON.stringify(s ? { id: s.c.id, i: cur(s) } : scrollY < innerHeight * .5 ? { y: 0 } : j ? { id: j.id, i: 0 } : { y: Math.round(scrollY) })); } catch {} };
+let anT = 0; addEventListener('scroll', () => { clearTimeout(anT); anT = setTimeout(anota, 250); }, { passive: true }); addEventListener('pagehide', anota);
+document.querySelectorAll('a[href="reservas/"]').forEach(a => { a.addEventListener('click', () => { anota(); try { sessionStorage.setItem('180-ida', '1'); } catch {} }); });
+addEventListener('pageshow', e => { if (!e.persisted) return; let v = 0; try { v = sessionStorage.getItem('180-ver'); sessionStorage.removeItem('180-ver'); sessionStorage.removeItem('180-ida'); } catch {} if (!nav.hidden) closeNav(); if (v && scrollY < innerHeight * .5) goCat('favoritos'); });
+llega(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('vuelve')));
+addEventListener('load', () => { if (!window.__va && scrollY < innerHeight) scrollTo(0, 0); ScrollTrigger.refresh(); llega(); });
 const topEl = document.querySelector('.top');
 const heroTop = () => topEl.classList.toggle('hero', scrollY < innerHeight * .25);
 addEventListener('scroll', heroTop, { passive: true }); heroTop();
@@ -1672,7 +1692,7 @@ if (!rm) {
       const b = (1 + Math.sin(s * 1.6)) * .5;
       r.brs.forEach((br, i) => { const off = -i * b * (r.svg ? 2 : 1.4); if (r.svg) br.setAttribute('transform', `translate(0 ${off.toFixed(2)})`); else br.style.transform = `translateY(${off.toFixed(2)}px)`; });
     });
-    parts.forEach(p => { p.el.style.translate = `${(Math.sin(t * .8 + p.ph) * 6 * p.z + cx * 14 * p.z).toFixed(1)}px ${(Math.cos(t * .9 + p.ph) * 8 * p.z).toFixed(1)}px`; });
+    if (live.has(hb)) parts.forEach(p => { p.el.style.translate = `${(Math.sin(t * .8 + p.ph) * 6 * p.z + cx * 14 * p.z).toFixed(1)}px ${(Math.cos(t * .9 + p.ph) * 8 * p.z).toFixed(1)}px`; });
   });
 }
 }
